@@ -6,7 +6,7 @@ import frappe
 import frappe.sessions
 from frappe import _
 from frappe.utils.jinja_globals import is_rtl
-from naidapa_theme.branding import get_favicon, get_logo
+from naidapa_theme.branding import get_app_name, get_favicon, get_logo
 from naidapa_theme.events.sidebar import get_desktop_pages
 
 SCRIPT_TAG_PATTERN = re.compile(r"\<script[^<]*\</script\>")
@@ -14,30 +14,6 @@ CLOSING_SCRIPT_TAG_PATTERN = re.compile(r"</script\>")
 
 # Footer text used when Website Settings -> Copyright is left empty.
 DEFAULT_FOOTER_COPYRIGHT = "Infinity Information Technology Solutions"
-
-
-def get_app_name():
-    """The name shown in the browser tab and desk shell.
-
-    Never falls back to "Frappe" -- that is the framework's name, not a
-    tenant's identity, and showing it (or any vendor name) is exactly the
-    kind of leak the theme must not ship (see the per-tenant branding
-    principle in myWorks/docs/theme-audit/2026-09-14-naidapa-theme-product-audit.md).
-    Order: the tenant's own explicit setting, then their own Company name
-    (already configured via the ERPNext setup wizard on every real site, so
-    this is free and genuinely theirs), then a neutral generic label.
-    """
-    explicit = frappe.get_website_settings("app_name") or frappe.get_system_settings("app_name")
-    if explicit and explicit != "Frappe":
-        return explicit
-
-    default_company = frappe.defaults.get_global_default("company")
-    if default_company:
-        company_name = frappe.db.get_value("Company", default_company, "company_name")
-        if company_name:
-            return company_name
-
-    return "ERP"
 
 
 def get_context(context):

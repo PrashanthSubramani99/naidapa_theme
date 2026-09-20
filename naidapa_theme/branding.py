@@ -71,6 +71,38 @@ def get_favicon():
 	)
 
 
+def get_app_name():
+	"""The name shown in the browser tab, the desk shell and the login card.
+
+	Never falls back to "Frappe" -- that is the framework's name, not a
+	tenant's identity, and showing it (or any vendor name) is exactly the
+	kind of leak the theme must not ship.
+
+	Order: the tenant's own explicit setting, then their own Company name
+	(already configured via the ERPNext setup wizard on every real site, so
+	this is free and genuinely theirs), then a neutral generic label.
+
+	This lives here, beside the logo and favicon resolvers, because it is the
+	same question -- "what is this tenant called?" -- and it has to answer
+	identically everywhere. It used to exist only in ``www/app.py``, so the
+	desk showed the tenant's name while ``www/login.py`` still fell through to
+	the literal string "Frappe" on the one page an unauthenticated visitor
+	sees. See section 3.9 of
+	myWorks/docs/theme-audit/2026-09-20-naidapa-theme-safety-audit.md.
+	"""
+	explicit = frappe.get_website_settings("app_name") or frappe.get_system_settings("app_name")
+	if explicit and explicit != "Frappe":
+		return explicit
+
+	default_company = frappe.defaults.get_global_default("company")
+	if default_company:
+		company_name = frappe.db.get_value("Company", default_company, "company_name")
+		if company_name:
+			return company_name
+
+	return "ERP"
+
+
 def publish_logo_url(url):
 	"""Return a Guest-reachable URL for ``url``.
 
