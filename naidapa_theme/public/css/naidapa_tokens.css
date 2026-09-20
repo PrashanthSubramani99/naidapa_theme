@@ -1,0 +1,141 @@
+/* ==========================================================================
+   Naidapa semantic colour tokens -- light values and the dark palette.
+
+   WHY THIS FILE EXISTS
+   Frappe switches to dark mode by setting  <html data-theme="dark">  and
+   re-defining its own CSS variables (--bg-color, --card-bg, --control-bg ...)
+   under that attribute. This theme used to bypass those variables: it
+   hard-coded white / mint / cream backgrounds and dark text colours straight
+   into its rules, and re-declared --bg-color in :root. Frappe's dark values
+   therefore lost, and dark mode came out half-dark: a dark form card on a
+   light page, white inputs, and Frappe's (light) dark-mode text sitting on the
+   theme's still-light surfaces at a contrast of about 1.0 -- invisible.
+
+   HOW IT WORKS NOW
+   * Every surface / text / border colour the theme needs is a --nd-* token.
+   * :root holds the LIGHT value, and each is byte-for-byte the literal it
+     replaced, so light mode is unchanged (verified by comparing computed
+     styles before and after).
+   * html[data-theme="dark"] holds the dark value. The selector is
+     `html[...]` -- specificity (0,1,1) -- so it out-ranks the theme's own
+     `:root` (0,1,0) regardless of stylesheet order.
+   * Dark surfaces use Frappe's own grays (--gray-800/900), so theme elements
+     and native Frappe elements match instead of sitting side by side in two
+     different blacks.
+   * Text-on-accent colours (white on a teal button) are NOT tokens: they must
+     stay white in both modes.
+
+   RULE: do not hard-code a light or dark colour on a surface, border or text
+   in the other stylesheets. Use a token, or add one here.
+   ========================================================================== */
+
+:root {
+    /* Surfaces */
+    --nd-page-bg: #f5fbfb;
+    --nd-sidebar-bg: #e6f1ef;
+    --nd-sidebar-border: #cfe0dd;
+    --nd-surface: #ffffff;
+    --nd-surface-glass: rgba(255, 255, 255, 0.85);
+    --nd-surface-2: #f4f7f8;
+    --nd-hover-bg: #fdfdfd;
+
+    /* Form controls */
+    --nd-input-bg: #ffffff;
+    --nd-input-text: #3b3f5c;
+    --nd-input-border: #dcdfe3;
+    --nd-disabled-bg: #f8f9fa;
+    --nd-disabled-text: #495057;
+    --nd-reqd-bg: #fff3cd;
+
+    /* Text */
+    --nd-heading: #2b3236;
+    --nd-subtle: #4a5560;
+    --nd-stat-number: #111827;
+    --nd-accent-text: #0f626a;
+    --nd-primary-text: var(--primary);           /* the user's primary colour, as TEXT on a surface */
+    --nd-footer-text: rgba(var(--ki-secondary), 0.7);
+    --nd-wash: rgba(0, 0, 0, 0.03);               /* subtle hover wash */
+    --nd-on-primary: #ffffff;                    /* text ON a primary-coloured fill: white in both modes */
+
+    /* The six hues of the shortcut cards' hover icons */
+    --nd-hue-green: #15803d;
+    --nd-hue-amber: #b45309;
+    --nd-hue-blue: #1d4ed8;
+    --nd-hue-pink: #be185d;
+    --nd-hue-red: #b91c1c;
+    --nd-hue-violet: #6d28d9;
+}
+
+html[data-theme="dark"] {
+    /* Native controls (scrollbars, date pickers, select arrows) follow the mode. */
+    color-scheme: dark;
+
+    /* Surfaces -- Frappe's own grays: --gray-900 is #171717, --gray-800 #232323. */
+    --nd-page-bg: #0f0f0f;
+    --nd-sidebar-bg: #121212;
+    --nd-sidebar-border: #2a2a2a;
+    --nd-surface: var(--gray-900);
+    --nd-surface-glass: rgba(23, 23, 23, 0.85);
+    --nd-surface-2: var(--gray-800);
+    --nd-hover-bg: #1f1f1f;
+
+    /* Form controls. The mandatory-field hint stays warm, as a dark amber. */
+    --nd-input-bg: var(--gray-800);
+    --nd-input-text: var(--gray-50);
+    --nd-input-border: #3a3a3a;
+    --nd-disabled-bg: #1c1c1c;
+    --nd-disabled-text: var(--gray-400);
+    --nd-reqd-bg: #3a3116;
+
+    /* Text. The accent is the user's primary colour lifted toward white, so a
+       custom Theme Settings colour still gives readable teal-on-dark text. */
+    --nd-heading: #e8e8e8;
+    --nd-subtle: #b5b5b5;
+    --nd-stat-number: #f4f4f4;
+    --nd-accent-text: color-mix(in srgb, var(--primary) 45%, #ffffff);
+    --nd-primary-text: color-mix(in srgb, var(--primary) 45%, #ffffff);
+    --nd-footer-text: #a3a3a3;
+    --nd-wash: rgba(255, 255, 255, 0.05);
+
+    --nd-hue-green: #4ade80;
+    --nd-hue-amber: #fbbf24;
+    --nd-hue-blue: #60a5fa;
+    --nd-hue-pink: #f472b6;
+    --nd-hue-red: #f87171;
+    --nd-hue-violet: #a78bfa;
+
+    /* The theme's pre-existing variables. Flipped here once, so every rule that
+       already uses them follows, instead of editing each rule. */
+    --np-bg: var(--nd-page-bg);
+    --body-color: var(--nd-page-bg);
+    --bodybg-color: var(--nd-page-bg);          /* also feeds --bg-color */
+    --surface-color: var(--nd-surface);
+    --light-gray: var(--nd-surface-2);
+    --light-section-bg: var(--nd-surface-2);
+    --border_color: #2a2a2a;
+    --font-color: #e8eeee;                       /* feeds --text-primary */
+
+    /* `rgba(var(--ki-dark), a)` is used for body text and for hover washes. It is
+       a dark ink in light mode; in dark mode it has to be a light one. */
+    --ki-dark: 232, 232, 232;
+    --dark: 232, 232, 232;
+}
+
+/* ---- Component fixes that a token cannot express -------------------------
+   Frappe's dark palette re-skins the primary button for ITS light-grey primary:
+   black text, and a light fill while pressed. This theme keeps a teal primary,
+   so the label has to stay white; and Frappe's "light" button (used for an active
+   filter count) becomes a grey wash that leaves teal text unreadable. */
+html[data-theme="dark"] .btn.btn-primary {
+    color: var(--nd-on-primary);
+}
+
+html[data-theme="dark"] .btn.btn-primary:active {
+    color: var(--nd-on-primary) !important;
+    background-color: var(--primary-hover) !important;
+}
+
+html[data-theme="dark"] .btn-primary-light {
+    background-color: color-mix(in srgb, var(--primary) 30%, var(--gray-900));
+    color: var(--nd-primary-text);
+}

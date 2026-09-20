@@ -45,11 +45,6 @@ body[text=large-text] {
   --p-font-size: 16px;
 }
 
-body.dark .tooltip-inner {
-  background-color: var(--bs-tooltip-bg);
-  color: #ffffff !important;
-}
-
 body {
   background-color: var(--bodybg-color);
   color: var(--font-color);
@@ -159,7 +154,7 @@ pre[class*=language-] {
 }
 
 header.header-main {
-  background-color: rgba(var(--ki-white), 1);
+  background-color: var(--nd-surface);
   box-shadow: var(--box-shadow);
   height: 65px;
   padding-left: calc(17rem + 20px);
@@ -189,7 +184,7 @@ header .offcanvas-backdrop.show {
 }
 
 nav.vertical-sidebar {
-  background-color: rgba(var(--ki-white), 1);
+  background-color: var(--nd-sidebar-bg);
   box-shadow: 0 -0.8rem 1.2rem rgba(var(--ki-dark), 0.1);
   display: inline-block;
   height: 100vh;
@@ -243,7 +238,7 @@ main .page-title {
 }
 
 div>footer {
-  background-color: rgba(var(--ki-white), 1);
+  background-color: var(--nd-surface);
   border-top: 1px solid rgba(var(--ki-secondary), 0.05);
   bottom: 0;
   box-shadow: var(--box-shadow);
@@ -587,7 +582,7 @@ input[type=range]::-webkit-slider-thumb {
 }
 
 .text-primary {
-  color: rgba(var(--ki-primary), 1) !important;
+  color: var(--nd-primary-text) !important;
 }
 
 .text-primary:hover {
@@ -639,7 +634,7 @@ input[type=range]::-webkit-slider-thumb {
 }
 
 .select2-dropdown {
-  background-color: rgba(var(--ki-white), 1) !important;
+  background-color: var(--nd-surface) !important;
 }
 
 .breadcrumbs li {
@@ -656,7 +651,7 @@ input[type=range]::-webkit-slider-thumb {
 }
 
 .breadcrumbs li+li.active a {
-  color: rgba(var(--ki-primary), 1);
+  color: var(--nd-primary-text);
 }
 
 :not(pre)>code[class*=language-],
@@ -794,14 +789,6 @@ section {
   overflow: hidden;
   position: relative;
   z-index: 1;
-}
-
-body.dark .header-toggle {
-  color: rgb(var(--ki-dark), 1) !important;
-}
-
-body.dark nav .app-logo .logo img {
-  filter: brightness(100);
 }
 
 @media screen and (max-width: 1399px) {

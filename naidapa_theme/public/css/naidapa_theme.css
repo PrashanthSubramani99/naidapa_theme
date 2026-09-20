@@ -154,10 +154,10 @@ body {
 .frappe-control select,
 .frappe-control textarea,
 .awesomplete>input {
-    background-color: #ffffff !important;
-    border: 1px solid #dcdfe3 !important;
+    background-color: var(--nd-input-bg) !important;
+    border: 1px solid var(--nd-input-border) !important;
     border-radius: 6px !important;
-    color: #3b3f5c !important;
+    color: var(--nd-input-text) !important;
     padding: 8px 14px !important;
     font-size: 14px !important;
     min-height: 40px !important;
@@ -194,7 +194,7 @@ select.input-with-feedback {
 .awesomplete>input:focus {
     border-color: var(--primary-color) !important;
     box-shadow: 0 0 0 3px rgba(15, 98, 106, 0.15) !important;
-    background-color: #ffffff !important;
+    background-color: var(--nd-input-bg) !important;
     outline: none !important;
 }
 
@@ -208,10 +208,10 @@ select.input-with-feedback {
 .frappe-control select:disabled,
 .frappe-control textarea:disabled,
 .control-value.like-disabled-input {
-    background-color: #f8f9fa !important;
-    border: 1px solid #dcdfe3 !important;
+    background-color: var(--nd-disabled-bg) !important;
+    border: 1px solid var(--nd-input-border) !important;
     border-radius: 6px !important;
-    color: #495057 !important;
+    color: var(--nd-disabled-text) !important;
     padding: 8px 14px !important;
     font-size: 14px !important;
     min-height: 40px !important;
@@ -522,7 +522,7 @@ body.naidapa-sidebar-settled nav.vertical-sidebar.semi-nav:not(:hover) {
 body.naidapa-theme-active nav.vertical-sidebar .app-logo,
 nav.vertical-sidebar .app-logo {
     margin-top: 16px !important;
-    border-bottom: 1px solid #cfe0dd !important;
+    border-bottom: 1px solid var(--nd-sidebar-border) !important;
     padding-bottom: 12px !important;
 }
 
@@ -760,12 +760,12 @@ nav.vertical-sidebar .nav-profile-wrapper .user-avatar-circle {
    section reads clearly at a glance. */
 .vertical-sidebar .main-nav > li.sidebar-group-item > a.sidebar-group-header.has-active-child,
 .vertical-sidebar .main-nav > li.sidebar-group-item > a.sidebar-group-header.has-active-child .sidebar-item-label {
-    color: var(--primary) !important;
+    color: var(--nd-primary-text) !important;
 }
 
 .vertical-sidebar .main-nav > li.sidebar-group-item > a.sidebar-group-header.has-active-child .sidebar-item-icon,
 .vertical-sidebar .main-nav > li.sidebar-group-item > a.sidebar-group-header.has-active-child iconify-icon {
-    color: var(--primary) !important;
+    color: var(--nd-primary-text) !important;
 }
 
 .vertical-sidebar .main-nav > li.sidebar-group-item > a.sidebar-group-header .sidebar-item-label,
@@ -775,8 +775,8 @@ nav.vertical-sidebar .nav-profile-wrapper .user-avatar-circle {
 }
 
 .vertical-sidebar .main-nav > li.sidebar-group-item > a.sidebar-group-header:hover {
-    background: rgba(0, 0, 0, 0.03) !important;
-    color: var(--primary) !important;
+    background: var(--nd-wash) !important;
+    color: var(--nd-primary-text) !important;
 }
 
 /* Fix Group Header Chevron Arrow Vertical Position */
@@ -802,7 +802,7 @@ nav .app-nav .main-nav > li:not(.menu-title) > a::after,
     border-radius: 12px !important;
     padding: 6px !important;
     margin: 6px 12px 10px 12px !important;
-    background-color: rgba(255, 255, 255, 0.85) !important;
+    background-color: var(--nd-surface-glass) !important;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04) !important;
     list-style: none !important;
 }
@@ -849,7 +849,7 @@ nav .app-nav .main-nav > li:not(.menu-title) > a::after,
 /* ONLY Submenu item gets hover & active design! */
 .vertical-sidebar .main-nav ul.sidebar-group-box li.sidebar-sub-item a.sidebar-sub-link:hover {
     background-color: rgba(15, 98, 106, 0.1) !important;
-    color: #0f626a !important;
+    color: var(--nd-accent-text) !important;
 }
 
 .vertical-sidebar .main-nav ul.sidebar-group-box li.sidebar-sub-item.active a.sidebar-sub-link,
@@ -957,7 +957,7 @@ nav .app-nav .main-nav>li.active>a iconify-icon {
 /* Responsive container adjustment */
 .page-head {
     max-width: 100% !important;
-    background-color: #ffffff;
+    background-color: var(--nd-surface);
     border-bottom: 1px solid var(--border-color);
 }
 
@@ -1331,7 +1331,7 @@ nav .app-nav .main-nav>li.active>a iconify-icon {
     border-right-color: rgba(0, 0, 0, 0.02) !important;
     border-top-color: rgba(0, 0, 0, 0.02) !important;
     border-bottom-color: rgba(0, 0, 0, 0.02) !important;
-    background: #fdfdfd !important;
+    background: var(--nd-hover-bg) !important;
 }
 
 /* 4. The Content and Text */
@@ -1355,7 +1355,7 @@ nav .app-nav .main-nav>li.active>a iconify-icon {
 
 /* Show Arrow on Hover */
 .links-widget-box .link-item:hover svg.es-icon {
-    stroke: var(--primary-color) !important;
+    stroke: var(--nd-primary-text) !important;
     transform: translateX(3px);
 }
 
@@ -1424,7 +1424,7 @@ nav .app-nav .main-nav>li.active>a iconify-icon {
 }
 
 .ce-block:nth-child(6n+1) .shortcut-widget-box:hover .widget-control svg.es-icon {
-    stroke: #15803d !important;
+    stroke: var(--nd-hue-green) !important;
 }
 
 .ce-block:nth-child(6n+2) .shortcut-widget-box::before {
@@ -1432,7 +1432,7 @@ nav .app-nav .main-nav>li.active>a iconify-icon {
 }
 
 .ce-block:nth-child(6n+2) .shortcut-widget-box:hover .widget-control svg.es-icon {
-    stroke: #b45309 !important;
+    stroke: var(--nd-hue-amber) !important;
 }
 
 .ce-block:nth-child(6n+3) .shortcut-widget-box::before {
@@ -1440,7 +1440,7 @@ nav .app-nav .main-nav>li.active>a iconify-icon {
 }
 
 .ce-block:nth-child(6n+3) .shortcut-widget-box:hover .widget-control svg.es-icon {
-    stroke: #1d4ed8 !important;
+    stroke: var(--nd-hue-blue) !important;
 }
 
 .ce-block:nth-child(6n+4) .shortcut-widget-box::before {
@@ -1448,7 +1448,7 @@ nav .app-nav .main-nav>li.active>a iconify-icon {
 }
 
 .ce-block:nth-child(6n+4) .shortcut-widget-box:hover .widget-control svg.es-icon {
-    stroke: #be185d !important;
+    stroke: var(--nd-hue-pink) !important;
 }
 
 .ce-block:nth-child(6n+5) .shortcut-widget-box::before {
@@ -1456,7 +1456,7 @@ nav .app-nav .main-nav>li.active>a iconify-icon {
 }
 
 .ce-block:nth-child(6n+5) .shortcut-widget-box:hover .widget-control svg.es-icon {
-    stroke: #b91c1c !important;
+    stroke: var(--nd-hue-red) !important;
 }
 
 .ce-block:nth-child(6n+6) .shortcut-widget-box::before {
@@ -1464,7 +1464,7 @@ nav .app-nav .main-nav>li.active>a iconify-icon {
 }
 
 .ce-block:nth-child(6n+6) .shortcut-widget-box:hover .widget-control svg.es-icon {
-    stroke: #6d28d9 !important;
+    stroke: var(--nd-hue-violet) !important;
 }
 
 /* Content adjustments */
@@ -1695,11 +1695,11 @@ span.sidebar-item-label {
 
 /* Variation 1: Pristine White */
 .number-widget-box[data-color-index="0"] {
-    background-color: #ffffff !important;
+    background-color: var(--nd-surface) !important;
 }
 
 .number-widget-box[data-color-index="0"] .number {
-    color: #111827 !important;
+    color: var(--nd-stat-number) !important;
 }
 
 .number-widget-box[data-color-index="0"]::after {
@@ -1715,15 +1715,15 @@ span.sidebar-item-label {
     width: 100px !important;
     height: 100px !important;
     border-radius: 50% !important;
-    background-color: #f4f7f8 !important;
+    background-color: var(--nd-surface-2) !important;
     z-index: 1 !important;
 }
 
 .number-widget-box[data-color-index="0"] .widget-control svg,
 .number-widget-box[data-color-index="0"] .widget-title span.ellipsis {
-    color: var(--primary-color) !important;
-    fill: var(--primary-color) !important;
-    stroke: var(--primary-color) !important;
+    color: var(--nd-primary-text) !important;
+    fill: var(--nd-primary-text) !important;
+    stroke: var(--nd-primary-text) !important;
 }
 
 /* Variation 2: Green Chart Gradient */
@@ -1905,7 +1905,7 @@ span.sidebar-item-label {
 .form-group:has(> .clearfix > .control-label.reqd) input.form-control,
 .form-group:has(> .clearfix > .control-label.reqd) select.form-control,
 .form-group:has(> .clearfix > .control-label.reqd) textarea.form-control {
-    background-color: #FFF3CD !important;
+    background-color: var(--nd-reqd-bg) !important;
 }
 
 /* --- MODERN FORM/DOCUMENT TABS --- */
@@ -1940,7 +1940,7 @@ span.sidebar-item-label {
 
 .form-tabs .nav-link:hover {
     background: rgba(15, 98, 106, 0.08) !important;
-    color: #0f626a !important;
+    color: var(--nd-accent-text) !important;
 }
 
 .form-tabs .nav-link.active {
@@ -1957,23 +1957,23 @@ span.sidebar-item-label {
    solid teal (#0f626a) with white text elsewhere in this file -- untouched,
    they contrast fine against either background. */
 nav.vertical-sidebar {
-    background-color: #e6f1ef !important;
+    background-color: var(--nd-sidebar-bg) !important;
     box-shadow: 2px 0 10px rgba(15, 98, 106, 0.12) !important;
-    border-right: 1px solid #cfe0dd !important;
+    border-right: 1px solid var(--nd-sidebar-border) !important;
     position: relative !important;
     z-index: 20 !important;
 }
 
 .vertical-sidebar .main-nav ul.sidebar-group-box {
-    background-color: #ffffff !important;
+    background-color: var(--nd-surface) !important;
 }
 
 .vertical-sidebar .main-nav > li.sidebar-group-item > a.sidebar-group-header {
-    color: #2b3236 !important;
+    color: var(--nd-heading) !important;
 }
 
 .vertical-sidebar .main-nav ul.sidebar-group-box li.sidebar-sub-item a.sidebar-sub-link:not(.active) {
-    color: #4a5560 !important;
+    color: var(--nd-subtle) !important;
 }
 
 /* Workspace "Edit" / "New" footer buttons were rendering as plain default
@@ -1983,14 +1983,14 @@ nav.vertical-sidebar {
 .workspace-footer .btn-new-workspace {
     border: 1px solid #0f626a !important;
     border-radius: 6px !important;
-    color: #0f626a !important;
-    background-color: #ffffff !important;
+    color: var(--nd-accent-text) !important;
+    background-color: var(--nd-surface) !important;
     box-shadow: 0 2px 6px rgba(15, 98, 106, 0.15) !important;
 }
 
 .workspace-footer .btn-edit-workspace svg use,
 .workspace-footer .btn-new-workspace svg use {
-    fill: #0f626a !important;
+    fill: var(--nd-accent-text) !important;
 }
 
 .workspace-footer .btn-edit-workspace:hover,
@@ -2007,7 +2007,7 @@ nav.vertical-sidebar {
 /* Match the top navbar to the sidebar's mint-green tint for consistency. */
 .app-wrapper .app-content header.header-main,
 .header-main {
-    background-color: #e6f1ef !important;
+    background-color: var(--nd-sidebar-bg) !important;
 }
 
 /* ==========================================================================
@@ -2028,7 +2028,7 @@ nav.vertical-sidebar {
     font-size: 0.8rem;
     line-height: 1.4;
     /* Muted rather than full-strength: --ki-secondary at 70% alpha. */
-    color: rgba(var(--ki-secondary), 0.7);
+    color: var(--nd-footer-text);
     /* `div > footer` pads 20rem left / 2.5rem right to clear the sidebar, which
        would push a centred line ~8.75rem right of true centre. The sidebar has a
        higher z-index and its own background, so the bar sitting behind it is
