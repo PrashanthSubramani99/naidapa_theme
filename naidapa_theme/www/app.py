@@ -39,6 +39,18 @@ def get_context(context):
     boot_json = SCRIPT_TAG_PATTERN.sub("", boot_json)
     boot_json = CLOSING_SCRIPT_TAG_PATTERN.sub("", boot_json)
 
+    # The sidebar is expensive: get_desktop_pages() runs
+    # get_workspace_sidebar_items(), then per parent workspace a
+    # `custom_animated_icon` lookup and a full get_desktop_page() card build,
+    # plus a lookup per child -- an N+1 over the site's workspaces.
+    #
+    # It used to be called THREE times in the context.update() below: once for
+    # `menu_data`, once for the isinstance() check and once for the .get(). The
+    # desk shell therefore paid that cost three times on every full page load,
+    # for three identical results. Resolve it once; the two context keys are
+    # two views of the same object.
+    menu_data = get_desktop_pages()
+
     include_js = hooks.get("app_include_js", []) + frappe.conf.get("app_include_js", [])
     include_css = hooks.get("app_include_css", []) + frappe.conf.get("app_include_css", [])
     include_icons = hooks.get("app_include_icons", [])
@@ -60,8 +72,8 @@ def get_context(context):
             "google_analytics_id": frappe.conf.get("google_analytics_id"),
             "google_analytics_anonymize_ip": frappe.conf.get("google_analytics_anonymize_ip"),
             "app_name": get_app_name(),
-            "menu_data": get_desktop_pages(),
-            "pages": (get_desktop_pages().get("pages", []) if isinstance(get_desktop_pages(), dict) else get_desktop_pages()),
+            "menu_data": menu_data,
+            "pages": menu_data.get("pages", []) if isinstance(menu_data, dict) else menu_data,
         }
     )
 
