@@ -15,11 +15,6 @@
             "label": "Appearance"
         },
         {
-            "fieldname": "sidebar_text",
-            "fieldtype": "Data",
-            "label": "Sidebar Text"
-        },
-        {
             "fieldname": "primary_color",
             "fieldtype": "Color",
             "label": "Primary Color"
@@ -28,37 +23,6 @@
             "fieldname": "secondary_color",
             "fieldtype": "Color",
             "label": "Secondary Color"
-        },
-        {
-            "fieldname": "section_break_login",
-            "fieldtype": "Section Break",
-            "label": "Login Page"
-        },
-        {
-            "default": "ocean",
-            "fieldname": "skin",
-            "fieldtype": "Select",
-            "label": "Skin",
-            "options": "ocean"
-        },
-        {
-            "fieldname": "login_tag",
-            "fieldtype": "Data",
-            "label": "Login Tag"
-        },
-        {
-            "fieldname": "short_notes",
-            "fieldtype": "Data",
-            "label": "Short Notes"
-        },
-        {
-            "fieldname": "column_break_login",
-            "fieldtype": "Column Break"
-        },
-        {
-            "fieldname": "login_description",
-            "fieldtype": "Small Text",
-            "label": "Login Description"
         }
     ],
     "grid_page_length": 50,

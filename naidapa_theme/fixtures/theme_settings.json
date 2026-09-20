@@ -2,14 +2,9 @@
  {
   "docstatus": 0,
   "doctype": "Theme Settings",
-  "login_description": null,
-  "login_tag": null,
   "modified": "2026-09-16 22:30:25.386139",
   "name": "Theme Settings",
   "primary_color": "#0f626a",
-  "secondary_color": "#626262",
-  "short_notes": null,
-  "sidebar_text": null,
-  "skin": "ocean"
+  "secondary_color": "#626262"
  }
 ]
