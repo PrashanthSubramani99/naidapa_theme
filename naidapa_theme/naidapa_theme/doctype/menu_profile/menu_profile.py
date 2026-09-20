@@ -55,3 +55,43 @@ class MenuProfile(Document):
 					" Resolution order would be ambiguous — change the priority."
 				).format(clashing[0].name, self.priority)
 			)
+
+
+@frappe.whitelist()
+def list_workspaces_for_menu():
+	"""Seed list for the "Populate from workspaces" button on the Menu Profile form.
+
+	Each entry maps directly onto a ``Workspace Order`` row. The list matches what
+	the default ERPNext sidebar shows, so a profile seeded from it starts out the
+	same as the navigation it customises:
+
+	* public workspaces only. A private workspace belongs to one user; a profile
+	  applies to a role or a user, so seeding it in would leak the name of someone
+	  else's private workspace and leave a link nobody else can open
+	* not hidden, and not the "Welcome Workspace" -- the default sidebar skips both
+	* in the workspace's own ``sequence_id`` order, not alphabetical
+
+	Parent/child nesting is not carried over: the rows come back flat, and grouping
+	is set afterwards through each row's Workspace Group.
+	"""
+	# The button lives on this form, so only someone who can edit profiles may call it.
+	frappe.has_permission("Menu Profile", "write", throw=True)
+
+	rows = frappe.get_list(
+		"Workspace",
+		fields=["name", "title"],
+		filters={"public": 1, "is_hidden": 0, "name": ["!=", "Welcome Workspace"]},
+		order_by="sequence_id asc, title asc",
+		limit_page_length=0,
+	)
+
+	return [
+		{
+			"target_type": "Workspace",
+			"target": row.name,
+			"workspace_label": row.title or row.name,
+			"workspace": row.name,  # legacy field, kept in sync for reversibility
+			"enabled": 1,
+		}
+		for row in rows
+	]
