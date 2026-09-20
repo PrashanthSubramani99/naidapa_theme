@@ -9,28 +9,10 @@
     ],
     "fields": [
         {
+            "description": "Logo, favicon and app name are set in Website Settings.",
             "fieldname": "section_break_branding",
             "fieldtype": "Section Break",
-            "label": "Branding"
-        },
-        {
-            "fieldname": "sidebar_logo",
-            "fieldtype": "Attach",
-            "label": "SIdebar Logo"
-        },
-        {
-            "fieldname": "column_break_branding",
-            "fieldtype": "Column Break"
-        },
-        {
-            "fieldname": "title",
-            "fieldtype": "Data",
-            "label": " Title"
-        },
-        {
-            "fieldname": "favicon_image",
-            "fieldtype": "Attach",
-            "label": "Favicon Image"
+            "label": "Appearance"
         },
         {
             "fieldname": "sidebar_text",

@@ -20,8 +20,6 @@ the fixtures note in hooks.py and the (uninstall) note in uninstall.py.
 import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
-from naidapa_theme.branding import sync_branding
-
 # Animated icon per workspace, chosen by keyword match on the workspace title.
 # Applied only where a workspace has no icon yet -- never as an overwrite.
 ICON_MAP = [
@@ -122,11 +120,6 @@ def after_install():
         frappe.logger("naidapa_theme").info(
             f"Seeded animated icons for {len(seeded)} workspace(s): {', '.join(sorted(seeded))}"
         )
-
-    # Publishes any logo the tenant has already set on Navbar/Theme Settings to
-    # Website Settings so the login and portal pages pick it up. Non-destructive:
-    # with no tenant logo configured it writes Frappe's own defaults, not ours.
-    sync_branding()
 
 
 def after_migrate():

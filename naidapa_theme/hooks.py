@@ -21,15 +21,15 @@ app_license = "mit"
 #     A Single is exported as ONE record holding ALL 45 fields, so this
 #     overwrote the tenant's app_name, app_logo, favicon, top/footer bar items
 #     AND flipped `disable_signup` to 1 on every migrate. The app has no business
-#     owning any of those. Nothing is lost by removing it: branding.py's
-#     sync_branding() writes the logo/favicon the theme needs, and it derives
-#     them from Navbar/Theme Settings rather than from this fixture.
+#     owning any of those. Nothing is lost by removing it: the logo, favicon and
+#     app name now live in Website Settings itself, and branding.py reads them
+#     from there rather than from anything this app ships.
 #
 #   {"doctype": "Navbar Settings"}
 #     Same Single-record problem. It shipped the vendor's logo and Frappe's own
-#     help/settings dropdowns. The theme reads only `app_logo` from this DocType
-#     (branding.get_navbar_logo), so removing the fixture costs nothing and stops
-#     the app branding every tenant with its own logo.
+#     help/settings dropdowns. Frappe's own get_app_logo() reads `app_logo` from
+#     this DocType (branding.get_logo delegates to it), so removing the fixture
+#     costs nothing and stops the app branding every tenant with its own logo.
 #
 #   {"doctype": "Workspace Group"}
 #     Unfiltered, and it shipped 9 groups (Masters, Sales, Purchases, Inventory,
@@ -43,9 +43,9 @@ app_license = "mit"
 #     install.py no longer creates these groups either.
 #
 # `Theme Settings` is kept because the app owns that DocType -- but note it is a
-# Single too, so it is still a whole-record import. Its shipped branding fields
-# (sidebar_logo, favicon_image, title) are deliberately EMPTY; a tenant supplies
-# their own.
+# Single too, so it is still a whole-record import. It carries appearance only
+# (colours, skin, fonts, login copy). The logo, favicon and app name live in
+# Website Settings, the ERPNext default, and are never shipped from here.
 #
 # WHAT THIS MEANS IN PRACTICE: because `theme_settings.json` is a whole-record
 # import, every field listed in it is re-asserted on the tenant's site on every
@@ -267,16 +267,12 @@ after_uninstall = "naidapa_theme.uninstall.after_uninstall"
 # ---------------
 # Hook on document methods and events
 
-# The logo on the Navbar Settings screen is the master branding switch: saving it
-# mirrors the logo into Website Settings so the favicon and the app logo follow
-# on the desk, login, portal and website pages alike. Theme Settings is hooked as
-# well so a private logo set there is published too. See naidapa_theme/branding.py.
+# Website Settings is the one place the logo and favicon are set. A logo uploaded
+# as a private attachment would 403 for the Guest who views the login page, so
+# saving Website Settings publishes it first -- and says so. See branding.py.
 doc_events = {
-	"Navbar Settings": {
-		"on_update": "naidapa_theme.branding.sync_branding",
-	},
-	"Theme Settings": {
-		"on_update": "naidapa_theme.branding.sync_branding",
+	"Website Settings": {
+		"validate": "naidapa_theme.branding.publish_branding_files",
 	},
 }
 

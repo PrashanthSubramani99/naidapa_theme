@@ -2,7 +2,6 @@
  {
   "docstatus": 0,
   "doctype": "Theme Settings",
-  "favicon_image": "/assets/naidapa_theme/images/naidapa-logo.png",
   "fonts_setting": [],
   "login_description": null,
   "login_tag": null,
@@ -11,10 +10,8 @@
   "primary_color": "#0f626a",
   "secondary_color": "#626262",
   "short_notes": null,
-  "sidebar_logo": "/assets/naidapa_theme/images/naidapa-logo.png",
   "sidebar_text": null,
   "skin": "ocean",
-  "title": "Naidapa ERP",
   "workspace_order": []
  }
 ]

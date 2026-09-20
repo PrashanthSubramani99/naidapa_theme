@@ -1,74 +1,53 @@
-"""Single source of truth for the site logo and the favicon.
+"""Logo, favicon and app name for the desk, login and portal pages.
 
-"Navbar Settings -> Application Logo" is the master switch: upload a logo there
-and it becomes the desk sidebar logo, the login card logo, and the browser
-favicon on every page (desk, login, portal and website).
+Website Settings is the single source of truth, as it is in stock ERPNext.
+``Website Settings -> App Logo / Favicon / App Name`` is the one place to set
+them, and this module reads them the way Frappe does instead of keeping a
+resolution order of its own.
 
-Before this module the three branding settings were wired independently, which
-made the Navbar Settings logo look broken:
+That is a change from the earlier design, which is why it is worth spelling out.
+Frappe resolves the logo ``Website Settings -> Navbar Settings -> app_logo_url
+hook``. The theme used to resolve ``Navbar Settings -> Theme Settings ->
+Website Settings`` -- the same sources in a different order, plus a private copy
+of its own (``Theme Settings.sidebar_logo`` / ``favicon_image``). Two chains that
+disagree meant a value set on one screen could silently lose to another, so a
+``sync_branding`` hook existed only to mirror values between them. With one
+chain there is nothing to reconcile and that hook is gone. The favicon in
+particular used to fall back to the *logo*, so setting a favicon could appear to
+do nothing; it now comes from the favicon field.
 
-  * ``Theme Settings.sidebar_logo`` outranked it in ``templates/includes/ocean/
-    ocean_sidebar.html``, so editing the logo on the Navbar Settings screen
-    changed nothing while a theme logo was set;
-  * ``www/app.html`` (the desk shell) emitted no ``<link rel="icon">`` at all,
-    so the desk tab had no icon -- and ``desk.js:set_favicon()`` then read the
-    missing tag and injected ``href="undefined"``;
-  * ``Theme Settings.favicon_image`` existed as a field but was read by nothing.
+Navbar Settings is untouched: it remains Frappe's own fallback for the logo.
 
-``sync_branding`` closes the loop the other way too: it mirrors the resolved
-logo into ``Website Settings``, which is what Frappe's stock ``base.html`` reads
-for the login, portal and website pages. That keeps those pages correct without
-patching Frappe.
+See myWorks/docs/theme-audit/2026-09-20-branding-settings-consolidation-plan.md
 """
 
 import frappe
+from frappe import _
+from frappe.core.doctype.navbar_settings.navbar_settings import get_app_logo
 
 DEFAULT_FAVICON = "/assets/frappe/images/frappe-favicon.svg"
-DEFAULT_LOGO = "/assets/frappe/images/frappe-framework-logo.svg"
 
-NAVBAR_SETTINGS = "Navbar Settings"
-THEME_SETTINGS = "Theme Settings"
-WEBSITE_SETTINGS = "Website Settings"
-
-
-def get_navbar_logo():
-	"""The logo uploaded on the Navbar Settings screen, if any."""
-	return frappe.db.get_single_value(NAVBAR_SETTINGS, "app_logo", cache=True)
-
-
-def get_theme_setting(fieldname):
-	"""Read a Theme Settings field, tolerating the DocType being absent."""
-	try:
-		return frappe.get_cached_doc(THEME_SETTINGS).get(fieldname)
-	except Exception:
-		return None
+# Website Settings fields that a Guest has to be able to load, because the login
+# page renders them for visitors who are not logged in.
+GUEST_VISIBLE_FIELDS = ("app_logo", "favicon")
 
 
 def get_logo():
 	"""Logo for the desk sidebar and the login card.
 
-	Navbar Settings wins. ``Theme Settings.sidebar_logo`` and
-	``Website Settings.app_logo`` are fallbacks, and the ``app_logo_url`` hook is
-	the last resort -- mirroring Frappe's own ``get_app_logo()``, except that the
-	Navbar Settings value is checked first instead of last.
+	Frappe's own resolver, unmodified: Website Settings, then Navbar Settings, then
+	the ``app_logo_url`` hook.
 	"""
-	logo = get_navbar_logo() or get_theme_setting("sidebar_logo") or frappe.get_website_settings("app_logo")
-	if logo:
-		return logo
-
-	logos = frappe.get_hooks("app_logo_url") or [DEFAULT_LOGO]
-	# Frappe allows [light_logo, dark_logo]; prefer the dark one, as it does.
-	return logos[1] if len(logos) == 2 else logos[0]
+	return get_app_logo()
 
 
 def get_favicon():
 	"""Favicon for every page: desk, login, portal and website."""
-	return (
-		get_navbar_logo()
-		or get_theme_setting("favicon_image")
-		or frappe.db.get_single_value(WEBSITE_SETTINGS, "favicon", cache=True)
-		or DEFAULT_FAVICON
-	)
+	favicon = frappe.get_website_settings("favicon")
+	# Frappe's own get_website_context() skips this placeholder the same way.
+	if favicon and favicon != "attach_files:":
+		return favicon
+	return DEFAULT_FAVICON
 
 
 def get_app_name():
@@ -133,65 +112,31 @@ def publish_logo_url(url):
 	return file_doc.file_url
 
 
-def sync_branding(*args, **kwargs):
-	"""Mirror the tenant's logo into Website Settings.
+def publish_branding_files(doc, method=None):
+	"""``Website Settings`` validate hook: make the logo and favicon Guest-readable.
 
-	Registered as a ``doc_events`` hook on ``Navbar Settings -> on_update`` and
-	``Theme Settings -> on_update``, and called from ``install.after_install``.
+	Runs before the document is written, so the corrected ``/files/...`` URL is
+	saved with the same save. That avoids a second write, and the cache and
+	re-entrancy problems a write from an ``on_update`` hook would bring.
 
-	``Website Settings.app_logo`` is mirrored because Frappe's own
-	``get_app_logo()`` reads that field *before* the Navbar Settings value; without
-	the mirror the navbar logo would be shadowed in ``frappe.boot.app_logo_url``.
-	The favicon is mirrored so it reaches the pages that render through Frappe's
-	stock ``get_website_settings()`` path -- login, portal, website and print.
-
-	MULTI-TENANT RULE: this function may only write what the *tenant* configured.
-	It derives everything from Navbar/Theme Settings and writes only when the
-	tenant actually has a logo -- it never falls back to this app's own defaults,
-	because writing those would overwrite a customer's app_logo/favicon and brand
-	their instance with ours. With nothing configured by the tenant it writes
-	nothing at all.
-
-	The resolved values are never read back from Website Settings, so clearing the
-	navbar logo cannot leave a stale favicon pinned in place.
+	This makes a private file public, using ``ignore_permissions``, so it says so:
+	the person saving is told which file was published rather than finding out
+	later that it is world-readable.
 	"""
-	navbar_logo = get_navbar_logo()
-	public_navbar_logo = publish_logo_url(navbar_logo)
-	if public_navbar_logo != navbar_logo:
-		# The File moved to /files/..., so the /private/files/... value the user
-		# just saved no longer resolves to anything. Repoint it at the file that
-		# now exists -- via set_single_value, not a doc save, so this cannot
-		# re-enter on_update.
-		frappe.db.set_single_value(NAVBAR_SETTINGS, "app_logo", public_navbar_logo)
-		navbar_logo = public_navbar_logo
+	published = []
+	for fieldname in GUEST_VISIBLE_FIELDS:
+		url = doc.get(fieldname)
+		public_url = publish_logo_url(url)
+		if public_url != url:
+			doc.set(fieldname, public_url)
+			published.append(doc.meta.get_label(fieldname))
 
-	theme_logo = publish_logo_url(get_theme_setting("sidebar_logo"))
-	if theme_logo != get_theme_setting("sidebar_logo"):
-		frappe.db.set_single_value(THEME_SETTINGS, "sidebar_logo", theme_logo)
-
-	theme_favicon = publish_logo_url(get_theme_setting("favicon_image"))
-	if theme_favicon != get_theme_setting("favicon_image"):
-		frappe.db.set_single_value(THEME_SETTINGS, "favicon_image", theme_favicon)
-
-	logo = navbar_logo or theme_logo
-	favicon = navbar_logo or theme_favicon
-
-	changed = []
-
-	# Only ever mirror a logo the tenant supplied. If they have configured
-	# nothing, leave Website Settings exactly as we found it.
-	if logo:
-		if frappe.db.get_single_value(WEBSITE_SETTINGS, "app_logo", cache=True) != logo:
-			frappe.db.set_single_value(WEBSITE_SETTINGS, "app_logo", logo)
-			changed.append("app_logo")
-		if favicon and frappe.db.get_single_value(WEBSITE_SETTINGS, "favicon", cache=True) != favicon:
-			frappe.db.set_single_value(WEBSITE_SETTINGS, "favicon", favicon)
-			changed.append("favicon")
-
-	if navbar_logo and navbar_logo.startswith("/files/"):
-		changed.append("published_private_logo")
-
-	if changed:
-		frappe.logger("branding").info(f"Branding synced: {', '.join(sorted(changed))}")
-
-	return sorted(changed)
+	if published:
+		frappe.msgprint(
+			_(
+				"{0} was uploaded as a private file. It has been made public so the login page can "
+				"show it to people who are not logged in."
+			).format(", ".join(published)),
+			indicator="orange",
+			alert=True,
+		)
