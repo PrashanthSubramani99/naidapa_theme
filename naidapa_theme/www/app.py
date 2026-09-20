@@ -12,6 +12,9 @@ from naidapa_theme.events.sidebar import get_desktop_pages
 SCRIPT_TAG_PATTERN = re.compile(r"\<script[^<]*\</script\>")
 CLOSING_SCRIPT_TAG_PATTERN = re.compile(r"</script\>")
 
+# Footer text used when Website Settings -> Copyright is left empty.
+DEFAULT_FOOTER_COPYRIGHT = "Infinity Information Technology Solutions"
+
 
 def get_app_name():
     """The name shown in the browser tab and desk shell.
@@ -101,8 +104,12 @@ def get_context(context):
     # The text comes from Frappe's own footer setting -- Website Settings ->
     # Copyright -- so it stays editable in the UI rather than being hardcoded
     # here. The year is resolved per request, so the notice rolls over on its own
-    # every January with no code change.
-    context["footer_copyright"] = (frappe.get_website_settings("copyright") or "").strip()
+    # every January with no code change. When Website Settings -> Copyright is
+    # empty the footer falls back to the publisher's name, so a fresh site never
+    # shows a bare "(c) 2026".
+    context["footer_copyright"] = (
+        frappe.get_website_settings("copyright") or ""
+    ).strip() or DEFAULT_FOOTER_COPYRIGHT
     context["current_year"] = frappe.utils.now_datetime().year
 
     return context

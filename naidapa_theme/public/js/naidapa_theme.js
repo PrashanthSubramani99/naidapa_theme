@@ -1015,4 +1015,40 @@
         naidapa_theme.mutate_charts();
     });
 
+    // Date field calendar popup dropped low on screens that have no `frm`
+    // (Setup Wizard, standalone dialogs), reported 2026-09-18 on the "Financial
+    // Year Begins On" field of Setup Wizard's Company slide.
+    //
+    // Root cause is in frappe core (frappe/public/js/frappe/form/controls/date.js
+    // update_datepicker_position()): it starts with `if (!this.frm) return;`, so
+    // the "flip the calendar upward when there isn't room below" logic that every
+    // normal Doctype form gets never runs for Setup Wizard/dialog fields -- the
+    // calendar always opens downward regardless of how little viewport space is
+    // left, spilling over whatever content sits below the field. We don't patch
+    // frappe core for this (see the "never edit core" rule); instead we wrap the
+    // same prototype method so the no-`frm` case gets an equivalent viewport-based
+    // check instead of being skipped outright. The has-`frm` path is untouched.
+    $(document).on('app_ready', function once_per_boot() {
+        $(document).off('app_ready', once_per_boot);
+        if (!frappe.ui || !frappe.ui.form || !frappe.ui.form.ControlDate) return;
+
+        const ControlDate = frappe.ui.form.ControlDate;
+        const original_update_position = ControlDate.prototype.update_datepicker_position;
+
+        ControlDate.prototype.update_datepicker_position = function () {
+            if (this.frm) {
+                return original_update_position.call(this);
+            }
+            if (!this.datepicker || !this.datepicker.$datepicker || !this.$input.length) return;
+
+            const picker_height = this.datepicker.$datepicker.outerHeight() + 12;
+            const input_bottom =
+                this.$input.offset().top - $(window).scrollTop() + this.$input.outerHeight();
+            const space_below = $(window).height() - input_bottom;
+
+            const position = space_below < picker_height ? "top left" : "bottom left";
+            this.datepicker.update("position", position);
+        };
+    });
+
 })();
