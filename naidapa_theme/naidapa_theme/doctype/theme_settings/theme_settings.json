@@ -70,15 +70,6 @@
             "fieldtype": "Table",
             "label": "Fonts Setting",
             "options": "Fonts Setting"
-        },
-        {
-            "fieldname": "section_break_workspace",
-            "fieldtype": "Section Break"
-        },
-        {
-            "fieldname": "workspace_order",
-            "fieldtype": "Table",
-            "options": "Workspace Order"
         }
     ],
     "grid_page_length": 50,

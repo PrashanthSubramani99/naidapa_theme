@@ -37,7 +37,7 @@ app_license = "mit"
 #     taxonomy. Because there is no filter, a tenant who created their OWN groups
 #     would have had them exported back into this app and then pushed onto every
 #     other tenant. Nothing needs it: the sidebar renders
-#     `Theme Settings.workspace_order` labels as free text
+#     `Menu Profile` Workspace Order labels as free text
 #     (templates/includes/ocean/ocean_sidebar.html) and never resolves them
 #     against Workspace Group, so a tenant can use any grouping they like.
 #     install.py no longer creates these groups either.
@@ -56,17 +56,14 @@ app_license = "mit"
 # tenant rather than to the theme, it must be taken out of this fixture and
 # seeded create-if-absent from install.py instead.
 #
-# KNOWN OPEN ITEM: `workspace_order` ships EMPTY, so get_desktop_pages() falls
-# back to listing the tenant's own Workspaces. Setting it non-empty switches the
-# sidebar into "order" mode, where a workspace the tenant has but the list does
-# not mention is hidden. So it is currently correct-but-basic; the richer
-# behaviour and the per-tenant question it raises are recorded as Slice 4b in
-# myWorks/docs/theme-audit/2026-09-14-naidapa-theme-product-audit.md.
+# The sidebar menu lives ONLY in `Menu Profile`
+# (naidapa_theme.events.sidebar.get_active_menu_profile). Theme Settings used to
+# carry a `workspace_order` table too, but nothing read it once Menu Profile
+# existed, so it was removed. A user with no matching Menu Profile gets the plain
+# default ERPNext sidebar -- customising the menu is opt-in per user or role.
+# Theme Settings keeps appearance only (colours, skin, fonts, login copy).
 #
-# Per-user/per-role menu and branding now live in `Menu Profile` instead
-# (naidapa_theme.events.sidebar.get_active_menu_profile): Theme Settings stays
-# the site-wide default (and the login page's source, since login has no user
-# identity to key a profile on), Menu Profile is the opt-in override.
+# Logo, favicon and app name are set in Website Settings; see branding.py.
 fixtures = [
     {"doctype": "Theme Settings"},
     {"doctype": "Menu Profile"},
@@ -153,7 +150,6 @@ web_include_js = [
 # include js in doctype views
 doctype_js = {
     "Workspace": "public/js/workspace_icon_picker.js",
-    "Theme Settings": "public/js/theme_settings_menu.js",
 }
 
 

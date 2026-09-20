@@ -102,7 +102,7 @@ def passes_role_gate(row):
 
     ``allowed_roles`` is a comma-separated string rather than a Table of roles
     because Frappe does not persist a child table nested inside a child table:
-    ``Workspace Order`` is itself a child of ``Theme Settings``, so a Table
+    ``Workspace Order`` is itself a child of ``Menu Profile``, so a Table
     field there saves without error and silently stores nothing.
     """
     raw = (row.get("allowed_roles") or "").strip()
@@ -148,7 +148,7 @@ def build_route(row):
 
 
 def build_custom_menu(workspace_orders):
-    """Render Theme Settings -> Workspace Order into sidebar items.
+    """Render a Menu Profile's Workspace Order rows into sidebar items.
 
     Visible to Administrator and Workspace Manager in full (they skip the row's
     own role gate / permission check); everyone else's rows must be enabled,
