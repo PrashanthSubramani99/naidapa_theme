@@ -59,17 +59,6 @@
             "fieldname": "login_description",
             "fieldtype": "Small Text",
             "label": "Login Description"
-        },
-        {
-            "fieldname": "section_break_fonts",
-            "fieldtype": "Section Break",
-            "label": "Fonts"
-        },
-        {
-            "fieldname": "fonts_setting",
-            "fieldtype": "Table",
-            "label": "Fonts Setting",
-            "options": "Fonts Setting"
         }
     ],
     "grid_page_length": 50,

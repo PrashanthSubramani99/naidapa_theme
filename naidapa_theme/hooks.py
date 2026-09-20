@@ -44,7 +44,7 @@ app_license = "mit"
 #
 # `Theme Settings` is kept because the app owns that DocType -- but note it is a
 # Single too, so it is still a whole-record import. It carries appearance only
-# (colours, skin, fonts, login copy). The logo, favicon and app name live in
+# (colours, skin, login copy). The logo, favicon and app name live in
 # Website Settings, the ERPNext default, and are never shipped from here.
 #
 # WHAT THIS MEANS IN PRACTICE: because `theme_settings.json` is a whole-record
@@ -61,7 +61,7 @@ app_license = "mit"
 # carry a `workspace_order` table too, but nothing read it once Menu Profile
 # existed, so it was removed. A user with no matching Menu Profile gets the plain
 # default ERPNext sidebar -- customising the menu is opt-in per user or role.
-# Theme Settings keeps appearance only (colours, skin, fonts, login copy).
+# Theme Settings keeps appearance only (colours, skin, login copy).
 #
 # Logo, favicon and app name are set in Website Settings; see branding.py.
 fixtures = [
