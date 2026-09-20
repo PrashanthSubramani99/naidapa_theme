@@ -605,11 +605,23 @@
         if ($appLogo.length) {
             let $img = $appLogo.find('img');
             if ($img.length === 0) {
-                $appLogo.html(`
-                    <a class="logo d-inline-block" href="/app" title="Home">
-                        <img src="${logo_url}" alt="Logo" style="max-height: 42px; max-width: 180px; object-fit: contain;">
-                    </a>
-                `);
+                // Build the nodes and set `src` as an ATTRIBUTE. logo_url is a
+                // tenant-supplied value (Theme Settings / Navbar Settings ->
+                // frappe.boot.sidebar_logo), and interpolating it into an HTML
+                // string meant a crafted value -- `" onerror=...` -- was parsed
+                // as markup and executed. It is a site-wide setting rendered for
+                // every desk user, so that is a stored XSS, not a self-inflicted
+                // one. jQuery escapes nothing in .html(); .attr() never parses.
+                const $link = $('<a class="logo d-inline-block" href="/app" title="Home"></a>');
+                $('<img alt="Logo">')
+                    .attr('src', logo_url)
+                    .css({
+                        'max-height': '42px',
+                        'max-width': '180px',
+                        'object-fit': 'contain',
+                    })
+                    .appendTo($link);
+                $appLogo.empty().append($link);
             } else if ($img.attr('src') !== logo_url) {
                 $img.attr('src', logo_url);
             }
