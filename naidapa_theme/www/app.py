@@ -77,16 +77,10 @@ def get_context(context):
         }
     )
 
-    # The Navbar Settings logo is the master switch for both the app logo and the
-    # favicon; see naidapa_theme/branding.py. The old fallback here was
-    # "/files/dr-codex-logo.png", which does not exist on this site.
+    # Website Settings is the single source for the logo and favicon; see
+    # naidapa_theme/branding.py.
     context["app_logo"] = get_logo()
     context["favicon"] = get_favicon()
-
-    try:
-        context["theme_settings"] = frappe.get_cached_doc("Theme Settings")
-    except Exception:
-        context["theme_settings"] = frappe._dict()
 
     # Fixed footer (templates/includes/ocean/main.html): a single centred line.
     # The text comes from Frappe's own footer setting -- Website Settings ->
