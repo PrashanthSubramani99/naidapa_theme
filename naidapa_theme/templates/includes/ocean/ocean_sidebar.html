@@ -21,7 +21,7 @@
                         <span class="sidebar-item-icon">
                             <iconify-icon icon="line-md:{{ item.group_icon or 'grid-3' }}"></iconify-icon>
                         </span>
-                        <span class="sidebar-item-label">{{ item.group_name }}</span>
+                        <span class="sidebar-item-label">{{ _(item.group_name) }}</span>
                     </a>
                     <ul class="collapse sidebar-group-box" id="grp-sub-{{ loop.index }}">
                         {% for sub in item.sub_items %}
@@ -30,7 +30,7 @@
                                 <span class="sidebar-item-icon">
                                     <iconify-icon icon="line-md:{{ sub.icon_name or 'grid-3' }}"></iconify-icon>
                                 </span>
-                                <span class="sidebar-item-label">{{ sub.title }}</span>
+                                <span class="sidebar-item-label">{{ _(sub.title) }}</span>
                             </a>
                         </li>
                         {% endfor %}
@@ -38,11 +38,11 @@
                 </li>
                 {% else %}
                 <li class="no-sub">
-                    <a href="{{ item.route }}" title="{{ item.title }}">
+                    <a href="{{ item.route }}" title="{{ _(item.title) }}">
                         <span class="sidebar-item-icon">
                             <iconify-icon icon="line-md:{{ item.icon_name or 'grid-3' }}"></iconify-icon>
                         </span>
-                        <span class="sidebar-item-label">{{ item.title }}</span>
+                        <span class="sidebar-item-label">{{ _(item.title) }}</span>
                     </a>
                 </li>
                 {% endif %}
@@ -59,7 +59,7 @@
                         <span class="sidebar-item-icon">
                             <iconify-icon icon="line-md:{{ icon_code }}"></iconify-icon>
                         </span>
-                        <span class="sidebar-item-label">{{ page.title }}</span>
+                        <span class="sidebar-item-label">{{ _(page.title) }}</span>
                     </a>
                     <ul class="collapse sidebar-group-box" id="ws-sub-{{ loop.index }}">
                         {% for child in page.child_workspace %}
@@ -69,7 +69,7 @@
                                 <span class="sidebar-item-icon">
                                     <iconify-icon icon="line-md:{{ child_icon }}"></iconify-icon>
                                 </span>
-                                <span class="sidebar-item-label">{{ child.title }}</span>
+                                <span class="sidebar-item-label">{{ _(child.title) }}</span>
                             </a>
                         </li>
                         {% endfor %}
@@ -77,11 +77,11 @@
                 </li>
                 {% else %}
                 <li class="no-sub">
-                    <a href="/app/{{ page_lower | replace(' ', '-') }}" title="{{ page.title }}">
+                    <a href="/app/{{ page_lower | replace(' ', '-') }}" title="{{ _(page.title) }}">
                         <span class="sidebar-item-icon">
                             <iconify-icon icon="line-md:{{ icon_code }}"></iconify-icon>
                         </span>
-                        <span class="sidebar-item-label">{{ page.title }}</span>
+                        <span class="sidebar-item-label">{{ _(page.title) }}</span>
                     </a>
                 </li>
                 {% endif %}
