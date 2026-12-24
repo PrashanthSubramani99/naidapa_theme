@@ -811,7 +811,17 @@
     // frame. Removed rather than left as a template.
 
     naidapa_theme.highlight_active_route = function () {
-        const current_path = window.location.pathname.toLowerCase();
+        // Menu links carry the plain target name ("/app/query-report/General Ledger")
+        // while the address bar escapes it ("General%20Ledger"). Compare both
+        // decoded, or no report or dashboard with a space in its name ever lights up.
+        const plain_path = (path) => {
+            try {
+                return decodeURIComponent(path).toLowerCase();
+            } catch (e) {
+                return path.toLowerCase(); // a stray "%" is not an escape
+            }
+        };
+        const current_path = plain_path(window.location.pathname);
         // frappe.get_route_str() reads frappe.router.current_route, which isn't
         // assigned yet the first time a view's make() runs during Desk startup
         // (this function is called from patched view classes below, so it can
@@ -850,6 +860,7 @@
             // of truth -- the URL for the path, frappe.route_options (the
             // list view's actual live filter state) for the filter.
             let [href_path, href_query] = raw_href.toLowerCase().split('?');
+            href_path = plain_path(href_path);
             let page_slug = href_path.replace('/app/', '').replace('/', '');
 
             let path_matches = current_path === href_path || (page_slug && route_segments.includes(page_slug));
