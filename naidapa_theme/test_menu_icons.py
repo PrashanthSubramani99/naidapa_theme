@@ -9,7 +9,7 @@ class TestMenuIcons(unittest.TestCase):
 
 	def test_label_wins_then_target_then_words_then_type(self):
 		self.assertEqual(line_icon("Stock Receipts", "Stock Entry", "DocType"), "tabler:package-import")
-		self.assertEqual(line_icon("Team Requests", "Leave Application", "DocType"), "tabler:beach")
+		self.assertEqual(line_icon("Team Requests", "Leave Application", "DocType"), "tabler:calendar-event")
 		self.assertEqual(line_icon("Sales Invoice Summary", "Something", "Report"), "tabler:file-invoice")
 		self.assertEqual(line_icon("Xyz", "Xyz", "Report"), "tabler:report")
 		self.assertEqual(line_icon(None, None), "tabler:layout-grid")
@@ -27,6 +27,9 @@ class TestMenuIcons(unittest.TestCase):
 		self.assertIsNone(workspace_icon("Buying", "check-list-3"))
 		self.assertEqual(workspace_icon("Buying", "heart"), "line-md:heart")
 
+	def test_apply_for_leave_differs_from_its_group(self):
+		self.assertEqual(line_icon("Apply for Leave", "Leave Application", "DocType"), "tabler:file-pencil")
+
 	def test_unknown_group_uses_the_words(self):
-		self.assertEqual(group_icon("Leave"), "tabler:beach")
+		self.assertEqual(group_icon("Leave"), "tabler:calendar-event")
 		self.assertEqual(group_icon("Customer Care"), "tabler:address-book")
