@@ -29,6 +29,7 @@ GROUP_ICONS = {
     "Service": "construction",
     "My Team": "account",
     "My Space": "person",
+    "Reports": "speedometer",
     "Sales Reports": "document-report",
     "People": "account",
     "Leave": "calendar",
