@@ -658,6 +658,10 @@
                 .attr('href', $(this).attr('href'))
                 .toggleClass('active', $(this).hasClass('active'))
                 .text($(this).find('.sidebar-item-label').text().trim());
+            // A line that leaves the ERP opens in a new tab, so the ERP stays open.
+            if (/^https?:/.test($link.attr('href')) && $link[0].origin !== window.location.origin) {
+                $link.attr({ target: '_blank', rel: 'noopener' });
+            }
             $list.append($('<li>').append($link));
         });
         const $panel = $('<div class="naidapa-rail-panel" role="group">')
