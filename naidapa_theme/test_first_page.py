@@ -14,11 +14,12 @@ def line(label, target="Home", target_type="Workspace", enabled=1, idx=1):
 
 
 class TestFirstPage(unittest.TestCase):
-	def first(self, *rows, allowed=True):
+	def first(self, *rows, allowed=True, readable=True):
 		with (
 			patch.object(sidebar, "get_active_menu_profile", return_value=frappe._dict(workspace_order=rows)),
 			patch.object(sidebar, "is_privileged", return_value=False),
 			patch.object(sidebar, "passes_role_gate", return_value=allowed),
+			patch.object(sidebar, "can_read_target", return_value=readable),
 		):
 			page = sidebar.first_page()
 		return page and page.name
@@ -31,6 +32,7 @@ class TestFirstPage(unittest.TestCase):
 		self.assertIsNone(self.first(line("Dashboard", enabled=0)))
 		self.assertIsNone(self.first(line("Dashboard", "No such page")))
 		self.assertIsNone(self.first(line("Dashboard"), allowed=False))
+		self.assertIsNone(self.first(line("Dashboard"), readable=False))
 
 	def test_no_menu(self):
 		with patch.object(sidebar, "get_active_menu_profile", return_value=None):

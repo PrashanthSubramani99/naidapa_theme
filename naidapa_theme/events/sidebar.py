@@ -363,7 +363,8 @@ def first_page():
             row.enabled
             and row.target_type == "Workspace"
             and (row.workspace_label or "").strip().lower() == "dashboard"
-            and (is_privileged() or passes_role_gate(row))
+            # Only a line the sidebar shows this person: the same checks as build_custom_menu.
+            and (is_privileged() or (passes_role_gate(row) and can_read_target("Workspace", row.target)))
             and frappe.db.exists("Workspace", row.target)
         ):
             return frappe.get_cached_doc("Workspace", row.target)
