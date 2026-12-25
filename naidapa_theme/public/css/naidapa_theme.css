@@ -1859,6 +1859,68 @@ span.sidebar-item-label {
     padding-left: 14px !important;
 }
 
+/* --- SEARCH WINDOW HEADER --- */
+/* Frappe lays the search icon and the minimise/close buttons over a borderless
+   input that keeps room for them. This theme's inputs have a border and their
+   own padding, so all three sat on the text and on the box's edge. Here they
+   get their own place: icon inside the box, buttons beside it. */
+.search-dialog .search-header {
+    align-items: center;
+    gap: 8px;
+}
+
+.search-dialog .search-header .title-section {
+    position: relative;
+    flex: 1 1 auto;
+    min-width: 0;
+    align-items: center;
+}
+
+.search-dialog .search-header .search-icon {
+    top: 0;
+    bottom: 0;
+    inset-inline-start: 12px;
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+}
+
+.search-dialog .search-header .search-input {
+    height: 40px;
+    padding: 8px 14px !important;
+    padding-inline-start: 38px !important;
+    border-radius: 8px !important;
+}
+
+.search-dialog .search-header .modal-actions {
+    position: static;
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 4px;
+}
+
+.search-dialog .search-header .modal-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 8px;
+}
+
+.search-dialog .search-header .modal-actions .btn:hover {
+    background: var(--fg-hover-color);
+}
+
+/* A minimised window (search, email, any dialog) docks at the bottom of the screen,
+   where this theme's footer bar covered it. Dock it on top of that bar. */
+.modal-minimize .modal-dialog {
+    bottom: 3rem;
+    z-index: 1050;
+}
+
 /* --- MANDATORY FIELD INPUTS: LIGHT YELLOW BACKGROUND --- */
 /* Frappe only adds a "reqd" class to a mandatory field's <label>, not its
    input -- there's no class on the input/wrapper itself to hook. :has() lets
