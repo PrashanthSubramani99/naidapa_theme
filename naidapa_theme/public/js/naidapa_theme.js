@@ -61,6 +61,17 @@
         naidapa_theme.sync_sidebar_toggle_icon(is_open);
     };
 
+    // LOGGING OUT FORGETS THE PAGE -- Desk sends the last page along to the login screen and
+    // keeps the last workspace in the browser, so the next person to log in landed on it.
+    // A link opened while logged out does not pass here and still opens its page after login.
+    if (frappe.Application) {
+        frappe.Application.prototype.redirect_to_login = function () {
+            localStorage.removeItem('current_page');
+            localStorage.removeItem('is_current_page_public');
+            window.location.href = '/login';
+        };
+    }
+
     naidapa_theme.set_sidebar_open = function (is_open) {
         localStorage.setItem(SIDEBAR_PREF_KEY, is_open ? 'true' : 'false');
         naidapa_theme.apply_sidebar_state(is_open);
