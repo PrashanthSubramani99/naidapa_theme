@@ -58,12 +58,17 @@ def can_read_target(target_type, target):
     ``has_permission("User", "read")`` is True for *everyone*, which would leak
     the whole Administration group into every user's sidebar.
     ``get_role_permissions`` reflects genuine role-based access only.
+
+    A Report also has to be one the user may run: see ``runnable_reports``.
     """
     if not target:
         return False
 
     if target_type == "URL":
         return True
+
+    if target_type == "Report":
+        return target in runnable_reports([target])
 
     exists_in = TARGET_EXISTS_IN.get(target_type)
     if not exists_in or not frappe.db.exists(exists_in, target):
@@ -73,9 +78,91 @@ def can_read_target(target_type, target):
     if not perm_doctype or not frappe.db.exists("DocType", perm_doctype):
         return False
 
-    return bool(
-        get_role_permissions(frappe.get_meta(perm_doctype), user=frappe.session.user).get("read")
-    )
+    return has_role_permission(perm_doctype, "read")
+
+
+def has_role_permission(doctype, ptype):
+    """Role-permission check without the document-share fallback, see ``can_read_target``."""
+    return bool(get_role_permissions(frappe.get_meta(doctype), user=frappe.session.user).get(ptype))
+
+
+def runnable_reports(names):
+    """The reports among ``names`` that the current user may open and run.
+
+    Same rules as ``frappe.desk.query_report.get_report_doc``, which refuses the
+    report otherwise: the user holds one of the report's roles (a Custom Role
+    for the report replaces them, no roles at all means everyone) and the
+    "report" right on its reference DocType. A Custom Report is judged by the
+    report it is based on. Read on Report is needed too, because the report page
+    loads the Report document first.
+
+    Takes all reports of a menu at once so that the number of queries does not
+    grow with the number of lines: the sidebar loads on every page.
+    """
+    names = {name for name in names if name}
+    if not names or not has_role_permission("Report", "read"):
+        return set()
+
+    reports = {}
+    missing = names
+    while missing:
+        found = frappe.get_all(
+            "Report",
+            filters={"name": ["in", list(missing)]},
+            fields=["name", "ref_doctype", "report_type", "reference_report", "disabled"],
+        )
+        reports.update({report.name: report for report in found})
+        # Custom Reports lead to another report, which has to be loaded as well.
+        missing = {
+            report.reference_report
+            for report in found
+            if report.report_type == "Custom Report" and report.reference_report
+        } - reports.keys()
+
+    # What Frappe checks for each line: the report itself, or the one it is based on.
+    checked = {}
+    for name in names & reports.keys():
+        report, seen = reports[name], set()
+        while report and not report.disabled and report.report_type == "Custom Report":
+            seen.add(report.name)
+            report = None if report.reference_report in seen else reports.get(report.reference_report)
+        if report and not report.disabled:
+            checked[name] = report
+    if not checked:
+        return set()
+
+    report_names = list({report.name for report in checked.values()})
+    custom_roles = {}
+    for row in frappe.get_all(
+        "Custom Role",
+        filters={"report": ["in", report_names]},
+        fields=["name", "report"],
+        order_by="modified desc",
+    ):
+        custom_roles.setdefault(row.report, row.name)
+
+    roles_of = {}
+    for row in frappe.get_all(
+        "Has Role",
+        filters={"parent": ["in", report_names + list(custom_roles.values())]},
+        fields=["parent", "role"],
+    ):
+        roles_of.setdefault(row.parent, set()).add(row.role)
+
+    ref_doctypes = {report.ref_doctype for report in checked.values() if report.ref_doctype}
+    reportable = {
+        doctype
+        for doctype in frappe.get_all("DocType", filters={"name": ["in", list(ref_doctypes)]}, pluck="name")
+        if has_role_permission(doctype, "report")
+    }
+
+    user_roles = set(frappe.get_roles())
+
+    def may_run(report):
+        allowed = roles_of.get(custom_roles.get(report.name)) or roles_of.get(report.name)
+        return report.ref_doctype in reportable and (not allowed or bool(allowed & user_roles))
+
+    return {name for name, report in checked.items() if may_run(report)}
 
 
 def passes_role_gate(row):
@@ -141,7 +228,8 @@ def build_custom_menu(workspace_orders):
 
     Visible to Administrator and Workspace Manager in full (they skip the row's
     own role gate / permission check); everyone else's rows must be enabled,
-    pass their role gate, and point at something the user can actually read.
+    pass their role gate, and point at something the user can actually read or,
+    for a Report, run.
 
     Grouping always applies now: each ``workspace_orders`` list here comes from
     exactly one resolved Menu Profile (see get_active_menu_profile), so there is
@@ -153,6 +241,14 @@ def build_custom_menu(workspace_orders):
     menu_items = []
     groups_map = {}
 
+    reports = set()
+    if not privileged:
+        reports = runnable_reports(
+            row.target
+            for row in workspace_orders
+            if row.target_type == "Report" and row.get("enabled") and passes_role_gate(row)
+        )
+
     # Sort by row idx to strictly preserve Theme Settings row order.
     for row in sorted(workspace_orders, key=lambda x: int(x.idx or 0)):
         if not row.get("enabled"):
@@ -161,7 +257,10 @@ def build_custom_menu(workspace_orders):
         if not privileged:
             if not passes_role_gate(row):
                 continue
-            if not can_read_target(row.target_type, row.target):
+            if row.target_type == "Report":
+                if row.target not in reports:
+                    continue
+            elif not can_read_target(row.target_type, row.target):
                 continue
 
         route = build_route(row)
