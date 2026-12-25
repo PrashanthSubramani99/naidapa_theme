@@ -48,6 +48,7 @@
     // `is_open === false` -> 80px compact rail.
     naidapa_theme.apply_sidebar_state = function (is_open) {
         const collapsed = !is_open;
+        if (is_open) naidapa_theme.close_rail_panel();
         // `naidapa-sidebar-open` is the readable, intent-stating class: it is what
         // the narrow-viewport rules key off (see the mobile block in the
         // stylesheet). They used to key off `sidebar-menu-opened`, which means
@@ -628,6 +629,154 @@
         }
     };
 
+    // COLLAPSED RAIL -- one group at a time, beside its icon.
+    // The rail used to widen to its full 286px on hover, covering the page next to it.
+    // Now it stays narrow and a click on a group icon opens that group's pages in a panel.
+    naidapa_theme.rail_is_icon_only = function () {
+        return (
+            document.body.classList.contains('sidebar-menu-opened') &&
+            window.matchMedia('(min-width: 992px)').matches
+        );
+    };
+
+    naidapa_theme.close_rail_panel = function () {
+        $('.naidapa-rail-panel').remove();
+        $('.sidebar-group-header.rail-panel-open')
+            .removeClass('rail-panel-open')
+            .attr('aria-expanded', 'false');
+    };
+
+    naidapa_theme.toggle_rail_panel = function ($header, event) {
+        const was_open = $header.hasClass('rail-panel-open');
+        naidapa_theme.close_rail_panel();
+        if (was_open) return;
+
+        const title = $header.find('.sidebar-item-label').text().trim();
+        const $list = $('<ul>');
+        $header.next('ul.collapse').find('a.sidebar-sub-link').each(function () {
+            const $link = $('<a>')
+                .attr('href', $(this).attr('href'))
+                .toggleClass('active', $(this).hasClass('active'))
+                .text($(this).find('.sidebar-item-label').text().trim());
+            // A line that leaves the ERP opens in a new tab, so the ERP stays open.
+            if (/^https?:/.test($link.attr('href')) && $link[0].origin !== window.location.origin) {
+                $link.attr({ target: '_blank', rel: 'noopener' });
+            }
+            $list.append($('<li>').append($link));
+        });
+        const $panel = $('<div class="naidapa-rail-panel" role="group">')
+            .attr('aria-label', title)
+            .append($('<div class="rail-panel-title">').text(title), $list)
+            .appendTo(document.body);
+
+        // Level with the icon, pulled up when it would run off the bottom.
+        const icon = $header[0].getBoundingClientRect();
+        const rail = $header.closest('nav')[0].getBoundingClientRect();
+        const top = Math.min(icon.top, window.innerHeight - $panel.outerHeight() - 8);
+        $panel.css({ top: Math.max(8, top), left: rail.right + 6 });
+
+        $header.addClass('rail-panel-open').attr('aria-expanded', 'true');
+        // A click made with the keyboard has no click count: move into the list.
+        if (event && event.detail === 0) $panel.find('a').first().trigger('focus');
+    };
+
+    $(document)
+        .on('mousedown.naidapa_rail', function (e) {
+            if (!$(e.target).closest('.naidapa-rail-panel, .sidebar-group-header').length) {
+                naidapa_theme.close_rail_panel();
+            }
+        })
+        .on('keydown.naidapa_rail', function (e) {
+            const $header = $('.sidebar-group-header.rail-panel-open');
+            if (e.key === 'Escape' && $header.length) {
+                naidapa_theme.close_rail_panel();
+                $header.trigger('focus');
+            }
+        });
+    $(window).on('resize.naidapa_rail', () => naidapa_theme.close_rail_panel());
+
+    // MENU LINES THAT OPEN THE SAME LIST -- "My Leave" and "Team Leave Approvals" are both
+    // Leave Application, told apart by the filter in the link. Desk ignores a link to the
+    // path it is already on, and a link without a filter keeps whatever filter the list had
+    // last, so the lines that share a list are handled here.
+    naidapa_theme.split_menu_link = function (href) {
+        const [path, query] = (href || '').split('?');
+        return { path: path, query: query || '' };
+    };
+
+    naidapa_theme.shares_list = function (path) {
+        const links = $('nav.vertical-sidebar .main-nav a')
+            .map((_, a) => $(a).attr('href'))
+            .get()
+            .map(naidapa_theme.split_menu_link)
+            .filter((link) => link.path === path);
+        return links.some((link) => link.query);
+    };
+
+    // One at a time, and only the latest click: two overlapping runs would mix their filters.
+    let menu_click = 0;
+    let menu_queue = Promise.resolve();
+    naidapa_theme.open_menu_list = function (path, query) {
+        const click = ++menu_click;
+        menu_queue = menu_queue
+            .then(() => (click === menu_click ? naidapa_theme.load_menu_list(path, query) : null))
+            .catch((e) => console.error('naidapa_theme: menu list failed', e));
+        return menu_queue;
+    };
+
+    naidapa_theme.load_menu_list = async function (path, query) {
+        const slug = path.replace('/app/', '');
+        const ready_list = () => {
+            const list = window.cur_list;
+            // cur_list stays set while a record of that list is open, so ask the route.
+            const [view, doctype] = frappe.get_route();
+            const here = view === 'List' && frappe.router.slug(doctype || '') === slug;
+            return here && list && list.filter_area && list.doctype === doctype ? list : null;
+        };
+
+        if (!ready_list()) {
+            // Coming from another page: Desk applies route_options itself.
+            frappe.route_options = query ? Object.fromEntries(new URLSearchParams(query)) : null;
+            frappe.set_route(path);
+            for (let tries = 0; tries < 150 && !ready_list(); tries++) {
+                await new Promise((done) => setTimeout(done, 100));
+            }
+            if (query) {
+                const opened = ready_list();
+                if (opened) await opened.init_promise;
+                return;
+            }
+        }
+        const list = ready_list();
+        if (!list) return;
+        await list.init_promise;
+        if (!query && !list.filter_area.get().length) return;
+
+        // parse_filters_from_route_options() reads the address bar first.
+        window.history.replaceState(null, null, query ? `${path}?${query}` : path);
+        const filters = list.parse_filters_from_route_options();
+        frappe.route_options = null;
+        await list.filter_area.clear(false);
+        if (filters.length) await list.filter_area.set(filters);
+        await list.refresh();
+    };
+
+    document.addEventListener(
+        'click',
+        function (e) {
+            const link = e.target.closest('nav.vertical-sidebar .main-nav a[href], .naidapa-rail-panel a[href]');
+            if (!link || e.button || e.ctrlKey || e.metaKey || e.shiftKey) return;
+            const { path, query } = naidapa_theme.split_menu_link(link.getAttribute('href'));
+            if (link.closest('.naidapa-rail-panel')) window.setTimeout(naidapa_theme.close_rail_panel, 0);
+            if (!path.startsWith('/app/') || path.startsWith('/app/query-report/')) return;
+            if (!naidapa_theme.shares_list(path)) return;
+            e.preventDefault();
+            e.stopPropagation();
+            naidapa_theme.open_menu_list(path, query);
+        },
+        true
+    );
+
     naidapa_theme.toggle_collapse = function (el, event) {
         if (event) {
             event.preventDefault();
@@ -638,6 +787,11 @@
         }
 
         const $link = $(el);
+        if (naidapa_theme.rail_is_icon_only() && $link.is('.sidebar-group-header')) {
+            naidapa_theme.toggle_rail_panel($link, event);
+            return false;
+        }
+
         let $target = $link.next('ul.collapse');
 
         if ($target.length === 0) {
@@ -811,7 +965,17 @@
     // frame. Removed rather than left as a template.
 
     naidapa_theme.highlight_active_route = function () {
-        const current_path = window.location.pathname.toLowerCase();
+        // Menu links carry the plain target name ("/app/query-report/General Ledger")
+        // while the address bar escapes it ("General%20Ledger"). Compare both
+        // decoded, or no report or dashboard with a space in its name ever lights up.
+        const plain_path = (path) => {
+            try {
+                return decodeURIComponent(path).toLowerCase();
+            } catch (e) {
+                return path.toLowerCase(); // a stray "%" is not an escape
+            }
+        };
+        const current_path = plain_path(window.location.pathname);
         // frappe.get_route_str() reads frappe.router.current_route, which isn't
         // assigned yet the first time a view's make() runs during Desk startup
         // (this function is called from patched view classes below, so it can
@@ -838,49 +1002,46 @@
         // in the word "quotation", so it "contained" every shorter slug too).
         const route_segments = route_str.split('/').map((s) => s.trim().replace(/\s+/g, '-'));
 
+        const matches = [];
         $('.main-nav a').each(function () {
             let raw_href = $(this).attr('href') || '';
             if (!raw_href || raw_href.startsWith('javascript')) return;
 
             // Split off any "?field=value" filter suffix (see
-            // naidapa_theme/events/sidebar.py) separately: once Frappe's SPA
-            // router takes over, the address bar doesn't reliably keep query
-            // strings in sync with the current list view's filters, so path
-            // and filter state need to be checked against different sources
-            // of truth -- the URL for the path, frappe.route_options (the
-            // list view's actual live filter state) for the filter.
+            // naidapa_theme/events/sidebar.py): path and filter are compared separately.
+            // Desk writes a list's live filters to the address bar on every refresh.
             let [href_path, href_query] = raw_href.toLowerCase().split('?');
+            href_path = plain_path(href_path);
             let page_slug = href_path.replace('/app/', '').replace('/', '');
 
             let path_matches = current_path === href_path || (page_slug && route_segments.includes(page_slug));
             if (!path_matches) return;
 
-            let filters_match = true;
-            if (href_query) {
-                const params = new URLSearchParams(href_query);
-                const route_options = (typeof frappe !== 'undefined' && frappe.route_options) || {};
-                for (const [key, value] of params) {
-                    const active_value = route_options[key];
-                    if (String(active_value || '').toLowerCase() !== value.toLowerCase()) {
-                        filters_match = false;
-                        break;
-                    }
-                }
-            }
+            matches.push({ link: this, query: href_query });
+        });
 
-            if (filters_match) {
-                $(this).addClass('active');
-                $(this).closest('li').addClass('active');
+        // Several lines can open the same list. The one whose filter is live wins, then the
+        // line without a filter. On a single record neither is known, so a line lights up
+        // only when it is the only one for that page.
+        const live = new URLSearchParams(window.location.search.toLowerCase());
+        const filter_is_live = (query) =>
+            [...new URLSearchParams(query)].every(([key, value]) => live.get(key) === value);
+        const filtered = matches.filter((m) => m.query && filter_is_live(m.query));
+        const plain = matches.filter((m) => !m.query);
+        const active = filtered.length ? filtered : plain.length || matches.length > 1 ? plain : matches;
 
-                // If active item is inside a collapsible group box, expand the group automatically
-                const $groupBox = $(this).closest('ul.collapse');
-                if ($groupBox.length) {
-                    $groupBox.addClass('show').show();
-                    const $groupHeader = $groupBox.prev('a.sidebar-group-header');
-                    if ($groupHeader.length) {
-                        $groupHeader.removeClass('collapsed').attr('aria-expanded', 'true');
-                        $groupHeader.addClass('has-active-child');
-                    }
+        $(active.map((m) => m.link)).each(function () {
+            $(this).addClass('active');
+            $(this).closest('li').addClass('active');
+
+            // If active item is inside a collapsible group box, expand the group automatically
+            const $groupBox = $(this).closest('ul.collapse');
+            if ($groupBox.length) {
+                $groupBox.addClass('show').show();
+                const $groupHeader = $groupBox.prev('a.sidebar-group-header');
+                if ($groupHeader.length) {
+                    $groupHeader.removeClass('collapsed').addClass('has-active-child');
+                    if (!naidapa_theme.rail_is_icon_only()) $groupHeader.attr('aria-expanded', 'true');
                 }
             }
         });
@@ -974,6 +1135,12 @@
             make() {
                 super.make();
                 naidapa_theme.run_patches();
+            }
+
+            // The list has just written its filters to the address bar.
+            update_url_with_filters() {
+                if (super.update_url_with_filters) super.update_url_with_filters();
+                naidapa_theme.highlight_active_route();
             }
         };
     });
