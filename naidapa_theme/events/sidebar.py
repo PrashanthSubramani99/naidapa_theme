@@ -1,4 +1,6 @@
 import json
+from urllib.parse import quote
+
 import frappe
 from frappe.desk.desktop import get_workspace_sidebar_items, get_desktop_page
 from frappe.permissions import get_role_permissions
@@ -22,6 +24,26 @@ ICON_MAP = [
     (["integ", "api"], "grid-3"),
 ]
 
+# On the collapsed rail a group is only its icon, so the usual group names get one of their own.
+GROUP_ICONS = {
+    "Service": "construction",
+    "My Team": "account",
+    "My Space": "person",
+    "Sales Reports": "document-report",
+    "People": "account",
+    "Leave": "calendar",
+    "Attendance": "clipboard-check",
+    "Recruitment": "person-search",
+    "Claims and Reviews": "star",
+    "Pay and Claims": "document-list",
+    "Profile": "person",
+    "Money In": "log-in",
+    "Money Out": "log-out",
+    "Financial Reports": "document-report",
+    "HR and Payroll": "account",
+    "Administration": "cog",
+}
+
 # Which DocType owns each target type, and how its desk route is spelled.
 ROUTE_BUILDERS = {
     "DocType": lambda t: f"/app/{t.lower().replace(' ', '-')}",
@@ -37,6 +59,10 @@ TARGET_EXISTS_IN = {
     "Dashboard": "Dashboard",
     "Workspace": "Workspace",
 }
+
+
+# In a menu line's Route Query: the logged-in user's own Employee ID.
+EMPLOYEE_TOKEN = "{employee}"
 
 
 def resolve_icon(title_or_name, custom_icon=None):
@@ -144,6 +170,14 @@ def build_route(row):
         return None
 
     query = (row.route_query or "").strip()
+    if EMPLOYEE_TOKEN in query:
+        # "My Leave", "Team Leave Approvals": lines about the person who is logged in.
+        employee = frappe.db.get_value(
+            "Employee", {"user_id": frappe.session.user, "status": "Active"}, "name"
+        ) if frappe.db.exists("DocType", "Employee") else None
+        if not employee:
+            return None
+        query = query.replace(EMPLOYEE_TOKEN, quote(employee))
     return f"{route}?{query}" if query else route
 
 
@@ -206,7 +240,7 @@ def build_custom_menu(workspace_orders):
                     "is_group": True,
                     "group_name": group_name,
                     "group_slug": group_name.lower().replace(" ", "-"),
-                    "group_icon": resolve_icon(group_name),
+                    "group_icon": GROUP_ICONS.get(group_name) or resolve_icon(group_name),
                     "sub_items": [item_data],
                 }
                 groups_map[group_name] = group_item

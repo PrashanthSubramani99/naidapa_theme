@@ -491,34 +491,6 @@ body.naidapa-sidebar-settled nav.vertical-sidebar {
     transition: width 0.3s ease;
 }
 
-/* Collapsing the semi-nav rail back down (leaving :hover) is INSTANT, not
-   animated, so it stops covering adjacent content the moment :hover
-   actually turns false, instead of continuing to paint over the same
-   space for another 0.3s while the width transitions back down.
-
-   NOTE: this alone does NOT fix the 2026-09-17 report (a list view's
-   saved-filter remove "x" doing nothing on click). That bug's real cause
-   is that the rail's HOVER-EXPANDED width (286px, see "Expand sidebar on
-   hover when collapsed" below) reaches ~220px past its own collapsed
-   edge (64px) into where nearby sidebar content already sits, and once
-   the cursor rests on that content it is *also* resting inside the
-   rail's current (expanded) box -- so :hover never turns false at all,
-   and this rule never gets a chance to apply. Confirmed live
-   (`nav.matches(':hover')` stayed `true` indefinitely with the cursor
-   sitting still on the target). A real fix needs either moving that
-   nearby content out of the rail's reach (attempted and reverted --
-   `.list-sidebar` turned out to have its own pre-existing 0-width /
-   overflow-rendered layout that broke differently when shifted) or
-   decoupling the hover TRIGGER zone from the rail's rendered width
-   (e.g. a fixed 64px trigger element inside it, expansion driven by
-   `nav:has(.trigger:hover)` instead of `nav:hover`) -- both out of scope
-   for this change. This rule is kept because it is still correct on its
-   own terms (no reason to paint a shrinking rail after hover truly
-   ends), just not sufficient by itself. */
-body.naidapa-sidebar-settled nav.vertical-sidebar.semi-nav:not(:hover) {
-    transition: none !important;
-}
-
 body.naidapa-theme-active nav.vertical-sidebar .app-logo,
 nav.vertical-sidebar .app-logo {
     margin-top: 16px !important;
@@ -605,29 +577,29 @@ nav.vertical-sidebar .nav-profile-wrapper .user-avatar-circle {
         width: var(--naidapa-rail-width-collapsed) !important;
     }
 
-    nav.semi-nav:not(:hover) .app-logo,
-    body.sidebar-menu-opened nav.vertical-sidebar:not(:hover) .app-logo {
+    nav.semi-nav .app-logo,
+    body.sidebar-menu-opened nav.vertical-sidebar .app-logo {
         padding: 0 !important;
         justify-content: center !important;
         height: 56px !important;
     }
 
-    nav.semi-nav:not(:hover) .app-logo img,
-    body.sidebar-menu-opened nav.vertical-sidebar:not(:hover) .app-logo img {
+    nav.semi-nav .app-logo img,
+    body.sidebar-menu-opened nav.vertical-sidebar .app-logo img {
         max-width: 42px !important;
         max-height: 36px !important;
         object-fit: contain !important;
         margin: 0 auto !important;
     }
 
-    nav.semi-nav:not(:hover) .menu-title,
-    body.sidebar-menu-opened nav.vertical-sidebar:not(:hover) .menu-title {
+    nav.semi-nav .menu-title,
+    body.sidebar-menu-opened nav.vertical-sidebar .menu-title {
         display: none !important;
     }
 
     /* KI Theme Native Selector: .app-wrapper .semi-nav .app-nav .main-nav li a (Specificity 0,4,2) */
     .app-wrapper .semi-nav .app-nav .main-nav li a,
-    body.sidebar-menu-opened nav.vertical-sidebar:not(:hover) .app-nav .main-nav li a {
+    body.sidebar-menu-opened nav.vertical-sidebar .app-nav .main-nav li a {
         font-size: 0 !important;
         text-align: center !important;
         display: flex !important;
@@ -654,7 +626,7 @@ nav.vertical-sidebar .nav-profile-wrapper .user-avatar-circle {
     }
 
     .app-wrapper .semi-nav .app-nav .main-nav li a .sidebar-item-label,
-    body.sidebar-menu-opened nav.vertical-sidebar:not(:hover) .app-nav .main-nav li a .sidebar-item-label {
+    body.sidebar-menu-opened nav.vertical-sidebar .app-nav .main-nav li a .sidebar-item-label {
         display: none !important;
         font-size: 0 !important;
         opacity: 0 !important;
@@ -662,17 +634,8 @@ nav.vertical-sidebar .nav-profile-wrapper .user-avatar-circle {
     }
 
     /* Icon-only rail: no room for the sub-menu chevron, so hide it.
-       `:not(:hover)` is load-bearing. The block further down ("Expand sidebar on
-       hover when collapsed") widens the rail back to 286px and restores the
-       `.menu-title`, the label and the tile padding -- but this chevron is a
-       `::after` hidden with `!important`, so it stayed hidden and the hovered
-       rail read as though Accounting/HR had no sub-menu at all (reported from a
-       screenshot: expanded rail, labels back, chevrons still missing). Keying the
-       hide to the ICON-ONLY condition -- narrow AND not hovered -- makes the
-       chevron come back with everything else on hover, with no override needed.
-       Same fix in the global rule further down; this one only has to stay
-       narrower than it (`.app-wrapper`-scoped, (0,4,2) vs (0,4,3)). */
-    .app-wrapper .semi-nav:not(:hover) .app-nav .main-nav li > a::after {
+       The rail never widens on hover, so no hover condition is needed. */
+    .app-wrapper .semi-nav .app-nav .main-nav li > a::after {
         display: none !important;
     }
 
@@ -680,8 +643,8 @@ nav.vertical-sidebar .nav-profile-wrapper .user-avatar-circle {
        (they were staying open, stacking loose sub-icons under the group icon)
        -- only the top-level group icons should show until hover expands the
        sidebar back to full width. */
-    nav.semi-nav:not(:hover) .sidebar-group-box,
-    body.sidebar-menu-opened nav.vertical-sidebar:not(:hover) .sidebar-group-box {
+    nav.semi-nav .sidebar-group-box,
+    body.sidebar-menu-opened nav.vertical-sidebar .sidebar-group-box {
         display: none !important;
     }
 
@@ -691,50 +654,60 @@ nav.vertical-sidebar .nav-profile-wrapper .user-avatar-circle {
         box-shadow: 0 4px 14px rgba(15, 98, 106, 0.35) !important;
     }
 
-    /* Expand sidebar on hover when collapsed */
-    nav.semi-nav:hover,
-    body.sidebar-menu-opened nav.vertical-sidebar:hover {
-        width: var(--naidapa-rail-width) !important;
-        box-shadow: 4px 0 25px rgba(0,0,0,0.12) !important;
-        z-index: 1040 !important;
+    /* The collapsed rail stays 64px wide. A click on a group icon opens that group's
+       pages in a panel beside the rail: see `open_rail_panel` in naidapa_theme.js. */
+    nav.semi-nav .sidebar-group-header.has-active-child,
+    nav.semi-nav .sidebar-group-header.rail-panel-open {
+        background: var(--nd-surface) !important;
     }
+}
 
-    .app-wrapper .semi-nav:hover .menu-title,
-    body.sidebar-menu-opened nav.vertical-sidebar:hover .menu-title {
-        display: block !important;
-    }
+/* The panel beside the collapsed rail (it lives on <body>, so the rail cannot clip it). */
+.naidapa-rail-panel {
+    position: fixed;
+    z-index: 1045;
+    min-width: 230px;
+    max-width: 320px;
+    max-height: calc(100vh - 16px);
+    overflow-y: auto;
+    padding: 8px;
+    background: var(--nd-surface);
+    border: 1px solid var(--nd-sidebar-border);
+    border-radius: 10px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.16);
+}
 
-    .app-wrapper .semi-nav:hover .app-nav .main-nav li a,
-    body.sidebar-menu-opened nav.vertical-sidebar:hover .app-nav .main-nav li a {
-        font-size: 14px !important;
-        text-align: left !important;
-        flex-direction: row !important;
-        justify-content: flex-start !important;
-        align-items: center !important;
-        padding: 10px 14px !important;
-        width: 100% !important;
-        height: auto !important;
-        margin: 4px 0 !important;
-        border-radius: 10px !important;
-    }
+.naidapa-rail-panel .rail-panel-title {
+    padding: 8px 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text-color);
+}
 
-    .app-wrapper .semi-nav:hover .app-nav .main-nav li a svg,
-    .app-wrapper .semi-nav:hover .app-nav .main-nav li a iconify-icon,
-    .app-wrapper .semi-nav:hover .app-nav .main-nav li a .sidebar-item-icon {
-        margin-right: 8px !important;
-        margin-left: 0 !important;
-    }
+.naidapa-rail-panel ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
 
-    .app-wrapper .semi-nav:hover .app-nav .main-nav li a .sidebar-item-label,
-    body.sidebar-menu-opened nav.vertical-sidebar:hover .app-nav .main-nav li a .sidebar-item-label {
-        display: inline-block !important;
-        font-size: 14px !important;
-        font-weight: 500 !important;
-        text-transform: capitalize !important;
-        margin-left: 8px !important;
-        opacity: 1 !important;
-        visibility: visible !important;
-    }
+.naidapa-rail-panel a {
+    display: block;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    color: var(--text-color);
+    text-decoration: none;
+}
+
+.naidapa-rail-panel a:hover,
+.naidapa-rail-panel a:focus-visible {
+    background: var(--nd-sidebar-bg);
+    color: var(--nd-primary-text);
+}
+
+.naidapa-rail-panel a.active {
+    background: var(--primary);
+    color: #ffffff;
 }
 
 /* Bordered Group Box Container & Submenu Styling */
@@ -1075,11 +1048,9 @@ nav .app-nav .main-nav>li.active>a iconify-icon {
        `margin-left: 0; margin-right: -13px` and the tile overflows 13px to the
        RIGHT -- measured: tile x=12..64 against a rail ending at x=64, i.e. welded
        to the rail's edge with 12px of air on the left only. Zero the inset while
-       collapsed so the auto margins can centre it (6px each side). `:not(:hover)`
-       because hovering the rail re-expands it to 286px and then the inset is
-       wanted again for the labels. */
-    nav.semi-nav:not(:hover) .app-nav .main-nav > li,
-    body.sidebar-menu-opened nav.vertical-sidebar:not(:hover) .app-nav .main-nav > li {
+       collapsed so the auto margins can centre it (6px each side). */
+    nav.semi-nav .app-nav .main-nav > li,
+    body.sidebar-menu-opened nav.vertical-sidebar .app-nav .main-nav > li {
         padding-left: 0 !important;
         padding-right: 0 !important;
     }
@@ -1512,22 +1483,10 @@ nav .app-nav .main-nav>li:not(.menu-title)>a[aria-expanded="true"]::after {
     transform: translateY(-50%) rotate(0deg) !important;
 }
 
-/* Hide the dropdown arrow while the sidebar is the ICON-ONLY rail -- narrow and
-   not hovered. Both halves matter:
-     * `:not(:hover)` -- hovering widens the rail back to 286px and brings the
-       labels back, so the chevron has to come back with them. Without this the
-       hovered rail showed "Accounting" and "HR" with no sub-menu affordance at
-       all, which is exactly the reported bug.
-     * `@media (min-width: 992px)` -- the hover-widen behaviour only exists on
-       desktop. Below 992px the rail is an off-canvas drawer: it opens as a
-       full-width list WITH labels (the label-hiding rules are desktop-scoped
-       too), so a chevron-less list there was just as misleading, and no hover
-       ever fires to restore it. Scoping the hide to where the collapse exists
-       fixes that case as well.
-   This is the higher-specificity twin of the `.app-wrapper .semi-nav:not(:hover)`
-   rule inside the desktop block; both say the same thing. */
+/* Hide the dropdown arrow while the sidebar is the icon-only rail. Desktop only: below
+   992px the rail is a full-width drawer with labels, where the arrow is wanted. */
 @media (min-width: 992px) {
-    nav.semi-nav:not(:hover) .app-nav .main-nav>li:not(.menu-title)>a::after {
+    nav.semi-nav .app-nav .main-nav>li:not(.menu-title)>a::after {
         display: none !important;
     }
 }
