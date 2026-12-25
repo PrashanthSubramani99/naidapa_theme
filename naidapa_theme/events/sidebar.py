@@ -355,6 +355,36 @@ def get_active_menu_profile():
     return None
 
 
+def first_page():
+    """The Workspace behind the "Dashboard" line of the current user's menu, or None."""
+    profile = get_active_menu_profile()
+    for row in sorted(profile.workspace_order if profile else [], key=lambda x: int(x.idx or 0)):
+        if (
+            row.enabled
+            and row.target_type == "Workspace"
+            and (row.workspace_label or "").strip().lower() == "dashboard"
+            and (is_privileged() or passes_role_gate(row))
+            and frappe.db.exists("Workspace", row.target)
+        ):
+            return frappe.get_cached_doc("Workspace", row.target)
+    return None
+
+
+def open_first_page_after_login(login_manager=None):
+    """on_session_creation: send every login to the menu's Dashboard.
+
+    Frappe reads ``info.default_workspace`` right after this hook to say where the
+    login page goes next. A link opened while logged out still wins there.
+    """
+    try:
+        page = first_page() if getattr(login_manager, "info", None) else None
+        if page:
+            # A copy: the original is Frappe's cached User value.
+            login_manager.info = frappe._dict(login_manager.info, default_workspace=page.name)
+    except Exception:
+        frappe.log_error(title="First page after login")  # never a reason not to get in
+
+
 @frappe.whitelist()
 def get_desktop_pages():
     profile = get_active_menu_profile()
@@ -406,3 +436,15 @@ def boot_session(bootinfo):
         bootinfo.theme_settings = {}
 
     bootinfo.sidebar_logo = get_logo()
+
+    # What "/app" and the logo open. Without it the browser reopens the workspace it saw last.
+    try:
+        page = first_page()
+        if page:
+            bootinfo.user["default_workspace"] = {
+                "name": page.name,
+                "title": page.title,
+                "public": page.public,
+            }
+    except Exception:
+        frappe.log_error(title="First page after login")
