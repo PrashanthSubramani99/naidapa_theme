@@ -6,44 +6,7 @@ from frappe.desk.desktop import get_workspace_sidebar_items, get_desktop_page
 from frappe.permissions import get_role_permissions
 
 from naidapa_theme.branding import get_logo
-
-ICON_MAP = [
-    (["home", "dashboard"], "home"),
-    (["buy", "purchase", "procurement"], "check-list-3"),
-    (["sell", "sale", "crm"], "briefcase"),
-    (["stock", "inventory"], "clipboard"),
-    (["asset"], "document-report"),
-    (["acc", "finance", "pay", "tax"], "document-list"),
-    (["manuf", "work", "build"], "cog"),
-    (["qual", "check"], "check-all"),
-    (["proj", "task"], "document-list"),
-    (["supp", "help", "ticket"], "chat-bubble"),
-    (["user", "hr", "employee", "payroll", "people"], "person"),
-    (["web", "portal"], "laptop"),
-    (["set", "setup", "tool", "config"], "cog"),
-    (["integ", "api"], "grid-3"),
-]
-
-# On the collapsed rail a group is only its icon, so the usual group names get one of their own.
-GROUP_ICONS = {
-    "Service": "construction",
-    "My Team": "account",
-    "My Space": "person",
-    "Reports": "speedometer",
-    "Sales Reports": "document-report",
-    "People": "account",
-    "Leave": "calendar",
-    "Attendance": "clipboard-check",
-    "Recruitment": "person-search",
-    "Claims and Reviews": "star",
-    "Pay and Claims": "document-list",
-    "Profile": "person",
-    "Money In": "log-in",
-    "Money Out": "log-out",
-    "Financial Reports": "document-report",
-    "HR and Payroll": "account",
-    "Administration": "cog",
-}
+from naidapa_theme.menu_icons import chosen_icon, group_icon, line_icon, workspace_icon
 
 # Which DocType owns each target type, and how its desk route is spelled.
 ROUTE_BUILDERS = {
@@ -66,19 +29,10 @@ TARGET_EXISTS_IN = {
 EMPLOYEE_TOKEN = "{employee}"
 
 
-def resolve_icon(title_or_name, custom_icon=None):
-    invalid_icons = ["archive", "line-md:archive", "shopping-cart", "line-md:shopping-cart"]
-    if custom_icon and str(custom_icon).strip() not in invalid_icons:
-        icon_str = str(custom_icon).strip()
-        if icon_str.startswith("line-md:"):
-            return icon_str[8:]
-        return icon_str
-    val = (title_or_name or "").lower()
-    for keywords, icon_name in ICON_MAP:
-        for kw in keywords:
-            if kw in val:
-                return icon_name
-    return "grid-3"
+def page_icon(page, custom_icon):
+    """Icon of a workspace in the standard menu, the one without a Menu Profile."""
+    title = page.get("title") or page.get("name")
+    return workspace_icon(title, custom_icon) or line_icon(title, page.get("name"), "Workspace")
 
 
 def permission_doctype(target_type, target):
@@ -214,14 +168,16 @@ def build_custom_menu(workspace_orders):
         if not route:
             continue
 
-        title = (
-            row.workspace_label
-            or frappe.db.get_value("Workspace", row.target, "title")
-            or row.target
-        )
-        icon = resolve_icon(
-            title,
-            row.icon or frappe.db.get_value("Workspace", row.target, "custom_animated_icon"),
+        workspace = {}
+        if row.target_type == "Workspace":
+            workspace = frappe.db.get_value(
+                "Workspace", row.target, ["title", "custom_animated_icon"], as_dict=True
+            ) or {}
+        title = row.workspace_label or workspace.get("title") or row.target
+        icon = (
+            chosen_icon(row.icon)
+            or workspace_icon(workspace.get("title") or row.target, workspace.get("custom_animated_icon"))
+            or line_icon(title, row.target, row.target_type)
         )
 
         item_data = {
@@ -241,7 +197,7 @@ def build_custom_menu(workspace_orders):
                     "is_group": True,
                     "group_name": group_name,
                     "group_slug": group_name.lower().replace(" ", "-"),
-                    "group_icon": GROUP_ICONS.get(group_name) or resolve_icon(group_name),
+                    "group_icon": group_icon(group_name),
                     "sub_items": [item_data],
                 }
                 groups_map[group_name] = group_item
@@ -319,7 +275,7 @@ def get_desktop_pages():
     for row in parent_pages:
         custom_icon = frappe.db.get_value("Workspace", row.get("name"), "custom_animated_icon")
         row["custom_animated_icon"] = custom_icon
-        row["icon_name"] = resolve_icon(row.get("title") or row.get("name"), custom_icon)
+        row["icon_name"] = page_icon(row, custom_icon)
 
         row_json = json.dumps(row, default=str)
         try:
@@ -332,7 +288,7 @@ def get_desktop_pages():
         for child in children:
             child_custom = frappe.db.get_value("Workspace", child.get("name"), "custom_animated_icon")
             child["custom_animated_icon"] = child_custom
-            child["icon_name"] = resolve_icon(child.get("title") or child.get("name"), child_custom)
+            child["icon_name"] = page_icon(child, child_custom)
 
         row["child_workspace"] = children
 

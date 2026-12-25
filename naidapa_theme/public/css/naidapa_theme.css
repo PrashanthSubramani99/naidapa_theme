@@ -819,6 +819,11 @@ nav .app-nav .main-nav > li:not(.menu-title) > a::after,
     align-items: center !important;
 }
 
+/* Already centred by the flex box above: drop the 3px nudge the top-level icons use. */
+.vertical-sidebar .main-nav ul.sidebar-group-box a.sidebar-sub-link .sidebar-item-icon iconify-icon {
+    top: 0;
+}
+
 /* ONLY Submenu item gets hover & active design! */
 .vertical-sidebar .main-nav ul.sidebar-group-box li.sidebar-sub-item a.sidebar-sub-link:hover {
     background-color: rgba(15, 98, 106, 0.1) !important;
