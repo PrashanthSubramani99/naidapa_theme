@@ -19,7 +19,7 @@
                 <li class="sidebar-group-item">
                     <a aria-expanded="false" data-bs-toggle="collapse" data-bs-target="#grp-sub-{{ loop.index }}" href="javascript:void(0);" onclick="naidapa_theme.toggle_collapse(this, event); return false;" class="sidebar-group-header" title="{{ _(item.group_name) }}">
                         <span class="sidebar-item-icon">
-                            <iconify-icon icon="line-md:{{ item.group_icon or 'grid-3' }}"></iconify-icon>
+                            <iconify-icon icon="{{ item.group_icon or 'tabler:layout-grid' }}"></iconify-icon>
                         </span>
                         <span class="sidebar-item-label">{{ _(item.group_name) }}</span>
                     </a>
@@ -28,7 +28,7 @@
                         <li class="sidebar-sub-item">
                             <a href="{{ sub.route }}" class="sidebar-sub-link">
                                 <span class="sidebar-item-icon">
-                                    <iconify-icon icon="line-md:{{ sub.icon_name or 'grid-3' }}"></iconify-icon>
+                                    <iconify-icon icon="{{ sub.icon_name or 'tabler:layout-grid' }}"></iconify-icon>
                                 </span>
                                 <span class="sidebar-item-label">{{ _(sub.title) }}</span>
                             </a>
@@ -40,7 +40,7 @@
                 <li class="no-sub">
                     <a href="{{ item.route }}" title="{{ _(item.title) }}">
                         <span class="sidebar-item-icon">
-                            <iconify-icon icon="line-md:{{ item.icon_name or 'grid-3' }}"></iconify-icon>
+                            <iconify-icon icon="{{ item.icon_name or 'tabler:layout-grid' }}"></iconify-icon>
                         </span>
                         <span class="sidebar-item-label">{{ _(item.title) }}</span>
                     </a>
@@ -52,22 +52,22 @@
                 {% set pages_list = menu_data.pages if (menu_data and menu_data.pages is defined) else pages %}
                 {% for page in pages_list %}
                 {% set page_lower = page.name | lower %}
-                {% set icon_code = page.icon_name or 'grid-3' %}
+                {% set icon_code = page.icon_name or 'tabler:layout-grid' %}
                 {% if page.child_workspace and page.child_workspace|length > 0 %}
                 <li class="sidebar-group-item">
                     <a aria-expanded="false" data-bs-toggle="collapse" data-bs-target="#ws-sub-{{ loop.index }}" href="javascript:void(0);" onclick="naidapa_theme.toggle_collapse(this, event); return false;" class="sidebar-group-header" title="{{ _(page.title) }}">
                         <span class="sidebar-item-icon">
-                            <iconify-icon icon="line-md:{{ icon_code }}"></iconify-icon>
+                            <iconify-icon icon="{{ icon_code }}"></iconify-icon>
                         </span>
                         <span class="sidebar-item-label">{{ _(page.title) }}</span>
                     </a>
                     <ul class="collapse sidebar-group-box" id="ws-sub-{{ loop.index }}">
                         {% for child in page.child_workspace %}
-                        {% set child_icon = child.icon_name or 'grid-3' %}
+                        {% set child_icon = child.icon_name or 'tabler:layout-grid' %}
                         <li class="sidebar-sub-item">
                             <a href="/app/{{ child.name | lower | replace(' ', '-') }}" class="sidebar-sub-link">
                                 <span class="sidebar-item-icon">
-                                    <iconify-icon icon="line-md:{{ child_icon }}"></iconify-icon>
+                                    <iconify-icon icon="{{ child_icon }}"></iconify-icon>
                                 </span>
                                 <span class="sidebar-item-label">{{ _(child.title) }}</span>
                             </a>
@@ -79,7 +79,7 @@
                 <li class="no-sub">
                     <a href="/app/{{ page_lower | replace(' ', '-') }}" title="{{ _(page.title) }}">
                         <span class="sidebar-item-icon">
-                            <iconify-icon icon="line-md:{{ icon_code }}"></iconify-icon>
+                            <iconify-icon icon="{{ icon_code }}"></iconify-icon>
                         </span>
                         <span class="sidebar-item-label">{{ _(page.title) }}</span>
                     </a>
