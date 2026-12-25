@@ -7,6 +7,16 @@ from frappe.model.document import Document
 
 
 class MenuProfile(Document):
+	def onload(self):
+		"""Frappe takes a filled ``target`` for a record of the type in ``target_type``. "URL" is no DocType, so
+		one web address line stopped the whole form from opening ("DocType URL not found") and from being saved.
+		The address belongs in ``external_url``. This changes the form only; the row follows on the next save.
+		"""
+		for row in self.workspace_order:
+			if row.target_type == "URL" and row.target:
+				row.external_url = row.external_url or row.target
+				row.target = None
+
 	def validate(self):
 		if self.applies_to == "User" and not self.user:
 			frappe.throw(_("User is required when Applies To is 'User'."))

@@ -61,11 +61,12 @@ def can_read_target(target_type, target):
 
     A Report also has to be one the user may run: see ``runnable_reports``.
     """
-    if not target:
-        return False
-
+    # A web address is no record: the line has it in ``external_url``, and ``target`` is empty.
     if target_type == "URL":
         return True
+
+    if not target:
+        return False
 
     if target_type == "Report":
         return target in runnable_reports([target])
