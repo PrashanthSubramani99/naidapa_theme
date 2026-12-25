@@ -116,7 +116,7 @@ required_apps = ["frappe", "erpnext"]
 # fix look like it "did nothing" in the browser: the CSS on disk was correct,
 # the server was still advertising the old ?v=, and the browser served its 12h
 # copy of the old stylesheet. There was no error anywhere to notice.
-NAIDAPA_ASSET_VERSION = "878f050f4fb8"
+NAIDAPA_ASSET_VERSION = "0c45bfc06b36"
 app_include_css = [
     "/assets/naidapa_theme/vendor/simplebar/simplebar.css",
     f"/assets/naidapa_theme/css/naidapa_tokens.css?v={NAIDAPA_ASSET_VERSION}",

@@ -728,8 +728,10 @@
         const slug = path.replace('/app/', '');
         const ready_list = () => {
             const list = window.cur_list;
-            const here = window.location.pathname.split('/')[2] === slug;
-            return here && list && list.filter_area && frappe.router.slug(list.doctype) === slug ? list : null;
+            // cur_list stays set while a record of that list is open, so ask the route.
+            const [view, doctype] = frappe.get_route();
+            const here = view === 'List' && frappe.router.slug(doctype || '') === slug;
+            return here && list && list.filter_area && list.doctype === doctype ? list : null;
         };
 
         if (!ready_list()) {
