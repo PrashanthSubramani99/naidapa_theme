@@ -777,6 +777,14 @@
         true
     );
 
+    // OPEN SIDEBAR -- one group at a time: opening one closes the others.
+    naidapa_theme.close_other_groups = function ($keep, duration) {
+        $('.main-nav ul.sidebar-group-box.show').not($keep).each(function () {
+            $(this).stop(true, true).removeClass('show').slideUp(duration || 0);
+            $(this).prev('a.sidebar-group-header').addClass('collapsed').attr('aria-expanded', 'false');
+        });
+    };
+
     naidapa_theme.toggle_collapse = function (el, event) {
         if (event) {
             event.preventDefault();
@@ -802,11 +810,14 @@
         }
 
         if ($target.length) {
-            const isShown = $target.hasClass('show') || $target.is(':visible');
+            // The class, not visibility: a group still sliding shut counts as closed.
+            const isShown = $target.hasClass('show');
+            $target.stop(true, true);
             if (isShown) {
                 $target.removeClass('show').slideUp(200);
                 $link.addClass('collapsed').attr('aria-expanded', 'false');
             } else {
+                if ($link.is('.sidebar-group-header')) naidapa_theme.close_other_groups($target, 200);
                 $target.addClass('show').slideDown(200);
                 $link.removeClass('collapsed').attr('aria-expanded', 'true');
             }
@@ -1034,17 +1045,29 @@
             $(this).addClass('active');
             $(this).closest('li').addClass('active');
 
-            // If active item is inside a collapsible group box, expand the group automatically
-            const $groupBox = $(this).closest('ul.collapse');
-            if ($groupBox.length) {
-                $groupBox.addClass('show').show();
-                const $groupHeader = $groupBox.prev('a.sidebar-group-header');
-                if ($groupHeader.length) {
-                    $groupHeader.removeClass('collapsed').addClass('has-active-child');
-                    if (!naidapa_theme.rail_is_icon_only()) $groupHeader.attr('aria-expanded', 'true');
-                }
-            }
+            $(this).closest('ul.collapse').prev('a.sidebar-group-header').addClass('has-active-child');
         });
+
+        // Open the group of the page on screen, once per page. This function runs again on
+        // every change to the page, and must not undo a group the user opened or closed since.
+        const link = active.length ? active[0].link : null;
+        const shown = naidapa_theme.group_shown_for || {};
+        if (shown.path !== current_path || (link && shown.link !== link)) {
+            naidapa_theme.group_shown_for = { path: current_path, link: link };
+            const $groupBox = $(link).closest('ul.collapse');
+            if ($groupBox.length) {
+                naidapa_theme.close_other_groups($groupBox);
+                $groupBox.stop(true, true).addClass('show').show();
+                $groupBox.prev('a.sidebar-group-header').removeClass('collapsed');
+            }
+        }
+
+        // In the collapsed rail this attribute tells whether the panel is open instead.
+        if (!naidapa_theme.rail_is_icon_only()) {
+            $('.main-nav a.sidebar-group-header').each(function () {
+                $(this).attr('aria-expanded', String($(this).next('ul.collapse').hasClass('show')));
+            });
+        }
     };
 
     // NOTE: `naidapa_theme.remove_native_elements` used to live here:
