@@ -1160,6 +1160,163 @@
         });
     };
 
+    // ---------------------------------------------------------------------
+    // COLUMN WIDTHS THAT FIT THE CONTENT (List View and Report View)
+    //
+    // Frappe gives every List View column an equal share and every Report View
+    // column 120px, so a checkbox takes as much room as a customer name. Here
+    // each column is measured (heading and rows) and gets the width it needs;
+    // spare room goes to text columns, and most of it to the title.
+    //
+    // Query reports are left alone: their authors set the widths. So are widths
+    // a person saved with a Report View report.
+    // ---------------------------------------------------------------------
+    const SHORT_FIELDTYPES = [
+        "Check", "Date", "Datetime", "Time", "Duration", "Int", "Float",
+        "Currency", "Percent", "Rating", "Color",
+    ];
+    const RECORD_INFO_FIELDS = ["owner", "creation", "modified", "modified_by"];
+    const MEASURED_ROWS = 100;
+    const REPORT_DEFAULT_WIDTH = 120;
+
+    const clamp = (value, min, max) => Math.min(Math.max(Math.ceil(value), min), max);
+
+    // Adds a class that lets the cells take their natural width, reads, and
+    // removes it again. All in one task, so nothing is painted in between.
+    const measure = function (elements, read) {
+        elements.forEach((el) => el.classList.add("nd-measure"));
+        try {
+            return read();
+        } finally {
+            elements.forEach((el) => el.classList.remove("nd-measure"));
+        }
+    };
+
+    naidapa_theme.fit_list_columns = function (list) {
+        const result = list.$result && list.$result[0];
+        const head = result && result.querySelector(".list-row-head");
+        if (!head || !head.offsetWidth) return;
+
+        const rows = [head, ...[...result.querySelectorAll(".list-row")].slice(0, MEASURED_ROWS)];
+        if (rows.length < 2) return;
+        const cells = rows.map((row) => [...row.querySelectorAll(".level-left > .list-row-col")]);
+        const count = cells[0].length;
+        if (count !== list.columns.length || cells.some((row) => row.length !== count)) return;
+
+        const widths = measure(rows, () =>
+            cells[0].map((_, i) => Math.max(...cells.map((row) => row[i].getBoundingClientRect().width)))
+        );
+
+        list.columns.forEach((column, i) => {
+            const flex_var = `--nd-col-${i + 1}`;
+            const min_var = `--nd-min-${i + 1}`;
+            if (!widths[i]) {
+                // Hidden, such as the tags column.
+                result.style.removeProperty(flex_var);
+                result.style.removeProperty(min_var);
+                return;
+            }
+            const is_short = column.df && SHORT_FIELDTYPES.includes(column.df.fieldtype);
+            const width = widths[i] + 1;
+            const fieldname = column.df && column.df.fieldname;
+            // When room is tight, the column with the highest `shrink` gives way
+            // first, down to `min`: who and when it was created and long text, then
+            // the title, then the columns already as narrow as their text. The
+            // status and a document number stay whole.
+            let grow = 1, shrink = 1, basis = clamp(width, 50, 220), min = 40;
+            if (column.type === "Subject") {
+                [grow, shrink, basis, min] = [3, 20, clamp(width, 120, 420), 200];
+            } else if (column.type === "Status") {
+                [grow, shrink] = [0, 0];
+            } else if (RECORD_INFO_FIELDS.includes(fieldname)) {
+                [grow, shrink, min] = [0, 1000, is_short ? 80 : 60];
+            } else if (is_short) {
+                grow = 0;
+            } else if (basis > 160) {
+                [shrink, min] = [1000, 120];
+            } else if (fieldname === "name") {
+                shrink = 0;
+            }
+            result.style.setProperty(flex_var, `${grow} ${shrink} ${basis}px`);
+            result.style.setProperty(min_var, `${Math.min(min, basis)}px`);
+        });
+        result.classList.add("nd-fit-columns");
+    };
+
+    naidapa_theme.fit_report_columns = function (list) {
+        const datatable = list.datatable;
+        const wrapper = datatable && datatable.datatableWrapper;
+        if (!wrapper || !wrapper.offsetWidth || !list.columns) return;
+
+        const by_id = {};
+        list.columns.forEach((column) => (by_id[column.id] = column));
+
+        const auto = datatable.getColumns().filter((column) => {
+            const source = by_id[column.id];
+            if (!source) return false; // row number and checkbox
+            if (source.nd_auto_width === undefined) {
+                const field_width = source.docfield ? cint(source.docfield.width) : 0;
+                source.nd_auto_width =
+                    !list.report_name ||
+                    source.width === REPORT_DEFAULT_WIDTH ||
+                    source.width === field_width;
+            }
+            return source.nd_auto_width;
+        });
+        if (!auto.length) return;
+
+        const widths = measure([wrapper], () =>
+            auto.map((column) => {
+                const cells = wrapper.querySelectorAll(
+                    `.dt-row:not(.dt-row-filter) .dt-cell__content--col-${column.colIndex},` +
+                        `.dt-row-header .dt-cell__content--header-${column.colIndex}`
+                );
+                return Math.max(0, ...[...cells].map((cell) => cell.getBoundingClientRect().width));
+            })
+        );
+
+        const apply = function () {
+            auto.forEach((column) => (by_id[column.id].width = column.width));
+            datatable.style.refreshColumnWidth();
+            datatable.style.setBodyStyle();
+        };
+
+        auto.forEach((column, i) => (column.width = clamp(widths[i] + 1, 60, 320)));
+        apply();
+
+        // Share what is left of the table's width among the text columns.
+        const row = wrapper.querySelector(".dt-scrollable .dt-row");
+        const stretch = auto.filter(
+            (column) =>
+                !column.docfield ||
+                !["Attach Image", "Image", "Select", ...SHORT_FIELDTYPES].includes(column.docfield.fieldtype)
+        );
+        const spare = row ? wrapper.clientWidth - row.offsetWidth - 12 : 0;
+        if (spare > 0 && stretch.length) {
+            const total = stretch.reduce((sum, column) => sum + column.width, 0);
+            stretch.forEach((column) => (column.width += Math.floor((spare * column.width) / total)));
+            apply();
+        }
+    };
+
+    const COLUMN_FITTERS = { ListView: "fit_list_columns", ReportView: "fit_report_columns" };
+
+    naidapa_theme.fit_columns = function (view_name, list) {
+        const fitter = COLUMN_FITTERS[view_name];
+        if (!fitter) return;
+        const fit = function () {
+            try {
+                naidapa_theme[fitter](list);
+            } catch (e) {
+                // Only a layout nicety: the list keeps Frappe's own widths.
+                console.warn("naidapa_theme: could not fit columns", e);
+            }
+        };
+        fit();
+        // Text measured before the web font arrives has the wrong width.
+        if (document.fonts && document.fonts.status !== "loaded") document.fonts.ready.then(fit);
+    };
+
     const view_names = ["ListView", "FormView", "KanbanView", "ReportView", "GanttView", "Workspace"];
     view_names.forEach(name => {
         const Orig = frappe.views[name];
@@ -1169,6 +1326,11 @@
             make() {
                 super.make();
                 naidapa_theme.run_patches();
+            }
+
+            after_render() {
+                if (super.after_render) super.after_render();
+                naidapa_theme.fit_columns(name, this);
             }
 
             // The list has just written its filters to the address bar.

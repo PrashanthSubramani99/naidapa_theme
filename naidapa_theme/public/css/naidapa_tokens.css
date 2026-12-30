@@ -38,6 +38,7 @@
     --nd-surface-glass: rgba(255, 255, 255, 0.85);
     --nd-surface-2: #f4f7f8;
     --nd-hover-bg: #fdfdfd;
+    --nd-table-border: #dcdfe3;                  /* outline around lists and report tables */
 
     /* Form controls */
     --nd-input-bg: #ffffff;
@@ -78,6 +79,7 @@ html[data-theme="dark"] {
     --nd-surface-glass: rgba(23, 23, 23, 0.85);
     --nd-surface-2: var(--gray-800);
     --nd-hover-bg: #1f1f1f;
+    --nd-table-border: #3a3a3a;
 
     /* Form controls. The mandatory-field hint stays warm, as a dark amber. */
     --nd-input-bg: var(--gray-800);
