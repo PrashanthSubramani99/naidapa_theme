@@ -2123,3 +2123,45 @@ nav.vertical-sidebar {
     margin-left: 0;
     margin-right: 0;
 }
+
+/* Column widths that fit the content. naidapa_theme.js (fit_list_columns)
+   measures each column and stores its flex value in --nd-col-N and its
+   smallest width in --nd-min-N, which the heading and every row share, so they
+   stay lined up. Phones hide all columns but the title, so this starts where
+   Frappe shows the others. */
+@media (min-width: 768px) {
+    .nd-fit-columns .level-left > .list-row-col:nth-child(1) { flex: var(--nd-col-1, 1 1 0%); min-width: var(--nd-min-1, 0); }
+    .nd-fit-columns .level-left > .list-row-col:nth-child(2) { flex: var(--nd-col-2, 1 1 0%); min-width: var(--nd-min-2, 0); }
+    .nd-fit-columns .level-left > .list-row-col:nth-child(3) { flex: var(--nd-col-3, 1 1 0%); min-width: var(--nd-min-3, 0); }
+    .nd-fit-columns .level-left > .list-row-col:nth-child(4) { flex: var(--nd-col-4, 1 1 0%); min-width: var(--nd-min-4, 0); }
+    .nd-fit-columns .level-left > .list-row-col:nth-child(5) { flex: var(--nd-col-5, 1 1 0%); min-width: var(--nd-min-5, 0); }
+    .nd-fit-columns .level-left > .list-row-col:nth-child(6) { flex: var(--nd-col-6, 1 1 0%); min-width: var(--nd-min-6, 0); }
+    .nd-fit-columns .level-left > .list-row-col:nth-child(7) { flex: var(--nd-col-7, 1 1 0%); min-width: var(--nd-min-7, 0); }
+    .nd-fit-columns .level-left > .list-row-col:nth-child(8) { flex: var(--nd-col-8, 1 1 0%); min-width: var(--nd-min-8, 0); }
+    .nd-fit-columns .level-left > .list-row-col:nth-child(9) { flex: var(--nd-col-9, 1 1 0%); min-width: var(--nd-min-9, 0); }
+    .nd-fit-columns .level-left > .list-row-col:nth-child(10) { flex: var(--nd-col-10, 1 1 0%); min-width: var(--nd-min-10, 0); }
+    .nd-fit-columns .level-left > .list-row-col:nth-child(11) { flex: var(--nd-col-11, 1 1 0%); min-width: var(--nd-min-11, 0); }
+    .nd-fit-columns .level-left > .list-row-col:nth-child(12) { flex: var(--nd-col-12, 1 1 0%); min-width: var(--nd-min-12, 0); }
+    .nd-fit-columns .level-left > .list-row-col:nth-child(13) { flex: var(--nd-col-13, 1 1 0%); min-width: var(--nd-min-13, 0); }
+    .nd-fit-columns .level-left > .list-row-col:nth-child(14) { flex: var(--nd-col-14, 1 1 0%); min-width: var(--nd-min-14, 0); }
+    .nd-fit-columns .level-left > .list-row-col:nth-child(15) { flex: var(--nd-col-15, 1 1 0%); min-width: var(--nd-min-15, 0); }
+    .nd-fit-columns .level-left > .list-row-col:nth-child(16) { flex: var(--nd-col-16, 1 1 0%); min-width: var(--nd-min-16, 0); }
+}
+
+/* Set only while the script reads the natural widths. */
+.nd-measure .level-left > .list-row-col {
+    min-width: 0 !important;
+    flex: 0 0 auto !important;
+    width: max-content !important;
+    max-width: none !important;
+}
+
+.nd-measure .dt-cell__content {
+    width: max-content !important;
+    max-width: none !important;
+}
+
+/* Room for the arrow that opens the column menu. */
+.nd-measure .dt-cell--header .dt-cell__content {
+    padding-right: 28px !important;
+}
